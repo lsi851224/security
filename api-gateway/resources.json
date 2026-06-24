@@ -1,0 +1,152 @@
+{
+    "items": [
+        {
+            "id": "05ts8u",
+            "parentId": "lq4hp2lc5e",
+            "pathPart": "get-results",
+            "path": "/get-results",
+            "resourceMethods": {
+                "GET": {},
+                "OPTIONS": {}
+            }
+        },
+        {
+            "id": "2988mn",
+            "parentId": "i4ye0h",
+            "pathPart": "set-password",
+            "path": "/manage-users/{username}/set-password",
+            "resourceMethods": {
+                "OPTIONS": {},
+                "POST": {}
+            }
+        },
+        {
+            "id": "3jjqsc",
+            "parentId": "lq4hp2lc5e",
+            "pathPart": "check-status",
+            "path": "/check-status",
+            "resourceMethods": {
+                "GET": {},
+                "OPTIONS": {}
+            }
+        },
+        {
+            "id": "9pyuxj",
+            "parentId": "05ts8u",
+            "pathPart": "{jobId}",
+            "path": "/get-results/{jobId}",
+            "resourceMethods": {
+                "GET": {},
+                "OPTIONS": {}
+            }
+        },
+        {
+            "id": "b5px91",
+            "parentId": "3jjqsc",
+            "pathPart": "{jobId}",
+            "path": "/check-status/{jobId}",
+            "resourceMethods": {
+                "GET": {},
+                "OPTIONS": {}
+            }
+        },
+        {
+            "id": "h8vsj0",
+            "parentId": "lq4hp2lc5e",
+            "pathPart": "start-audit",
+            "path": "/start-audit",
+            "resourceMethods": {
+                "OPTIONS": {},
+                "POST": {}
+            }
+        },
+        {
+            "id": "i4ye0h",
+            "parentId": "t5pgjg",
+            "pathPart": "{username}",
+            "path": "/manage-users/{username}",
+            "resourceMethods": {
+                "DELETE": {},
+                "OPTIONS": {},
+                "POST": {},
+                "PUT": {}
+            }
+        },
+        {
+            "id": "igcjjw",
+            "parentId": "lq4hp2lc5e",
+            "pathPart": "start-audit-fargate",
+            "path": "/start-audit-fargate",
+            "resourceMethods": {
+                "OPTIONS": {},
+                "POST": {}
+            }
+        },
+        {
+            "id": "lq4hp2lc5e",
+            "path": "/"
+        },
+        {
+            "id": "lq4yzu",
+            "parentId": "lq4hp2lc5e",
+            "pathPart": "terminate-scan",
+            "path": "/terminate-scan",
+            "resourceMethods": {
+                "OPTIONS": {},
+                "POST": {}
+            }
+        },
+        {
+            "id": "o8inov",
+            "parentId": "lq4hp2lc5e",
+            "pathPart": "list-accounts",
+            "path": "/list-accounts",
+            "resourceMethods": {
+                "GET": {},
+                "OPTIONS": {}
+            }
+        },
+        {
+            "id": "p6461f",
+            "parentId": "i4ye0h",
+            "pathPart": "reset-password",
+            "path": "/manage-users/{username}/reset-password",
+            "resourceMethods": {
+                "OPTIONS": {},
+                "POST": {}
+            }
+        },
+        {
+            "id": "t5pgjg",
+            "parentId": "lq4hp2lc5e",
+            "pathPart": "manage-users",
+            "path": "/manage-users",
+            "resourceMethods": {
+                "GET": {},
+                "OPTIONS": {},
+                "POST": {}
+            }
+        },
+        {
+            "id": "vikbq1",
+            "parentId": "lq4hp2lc5e",
+            "pathPart": "delete-job",
+            "path": "/delete-job",
+            "resourceMethods": {
+                "DELETE": {},
+                "OPTIONS": {},
+                "POST": {}
+            }
+        },
+        {
+            "id": "xrh3nq",
+            "parentId": "lq4hp2lc5e",
+            "pathPart": "my-jobs",
+            "path": "/my-jobs",
+            "resourceMethods": {
+                "GET": {},
+                "OPTIONS": {}
+            }
+        }
+    ]
+}

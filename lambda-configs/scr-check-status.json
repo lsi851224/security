@@ -1,0 +1,44 @@
+{
+    "Configuration": {
+        "FunctionName": "scr-check-status",
+        "FunctionArn": "arn:aws:lambda:ap-northeast-2:REDACTED_ACCOUNT_ID:function:scr-check-status",
+        "Runtime": "python3.12",
+        "Role": "arn:aws:iam::REDACTED_ACCOUNT_ID:role/scr-ecs-lambda-role",
+        "Handler": "lambda_function.lambda_handler",
+        "CodeSize": 2725,
+        "Description": "점검 상태 확인 - Job ID로 SCR 점검 진행 상황 및 완료 여부를 조회 (Fargate 모드)",
+        "Timeout": 300,
+        "MemorySize": 1024,
+        "LastModified": "2026-03-13T07:10:39.000+0000",
+        "CodeSha256": "CDAdBehsdP0/GDVvSNRnMcy7IQ2uRxoSrrJOAI7y7pc=",
+        "Version": "$LATEST",
+        "TracingConfig": {
+            "Mode": "PassThrough"
+        },
+        "RevisionId": "9c96837f-8d21-436c-926e-8b6a081a9a3d",
+        "State": "Active",
+        "LastUpdateStatus": "Successful",
+        "PackageType": "Zip",
+        "Architectures": [
+            "x86_64"
+        ],
+        "EphemeralStorage": {
+            "Size": 512
+        },
+        "SnapStart": {
+            "ApplyOn": "None",
+            "OptimizationStatus": "Off"
+        },
+        "RuntimeVersionConfig": {
+            "RuntimeVersionArn": "arn:aws:lambda:ap-northeast-2::runtime:27990c3d0965bea97240f3380b8d623b692705303bbde4c31fb02fa7daa05453"
+        },
+        "LoggingConfig": {
+            "LogFormat": "Text",
+            "LogGroup": "/aws/lambda/scr-check-status"
+        }
+    },
+    "Code": {
+        "RepositoryType": "S3",
+        "Location": "https://awslambda-ap-ne-2-tasks.s3.ap-northeast-2.amazonaws.com/snapshots/REDACTED_ACCOUNT_ID/scr-check-status-11fc5f19-ce4f-4138-9305-5d697369e818?versionId=4YiEVRJd_XE4lBE0OEq8VvDKqD9uU1w_&X-Amz-Security-Token=IQoJb3JpZ2luX2VjELX%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaDmFwLW5vcnRoZWFzdC0yIkcwRQIhANv6niIRnzxzPUL5Ij%2FzO8hfxIuivEBPSpDybr3IYUNRAiAtGZ63lzAKpfmgCZukHqv4WbTBO6XDL7xR0T1XcH8NCCqLAgh%2BEAMaDDI1MTkzMTg5MzYxNiIMUdVA1veqq1UWGJa0KugBQynFEXZPVGpzWNrQHpWaayY30VwyunFGg2AS9PbBHqXZ0pfq8hU8oMdftK1RFSXeBcun6MDZpk2E%2F%2FauYGZJplNs9MBr82QHhlYpxUIbPM4CfJcEwGuzX592I%2BiTmR44F%2BxawtMGKacdwpv0P4dFMVqOsBAKGV%2F9FxN8fq%2F9fvv6Vz0oSYtGosTgLjReAPOQUDrGJTxdwlPh0S32LlJxGDYuYgP043h0MGofQ3eeDH4OxROT4lH19yhgSpk5lxa8N9TXRUJO%2F9Su02ebM5jz1A3axPHeR6jjhUCUuRljHqJVLyP3XIwfqzCq28zNBjqNAUdW%2FziGz8nBUqBIEiuSph1PCHTxC9O%2B%2FdIeVNjSArlCKRxvGRoW1TSWT8%2FaDFlb%2F%2BaWl7r%2BUOAm6qHiIcWV4%2BnfTJn9hPuhszLPN%2BmPKmv3WoVBbKjo4vvsul2zAl928g5FhAVe%2FgEz4KLWM2qK9%2B1AKUi3tC4AefisYrrb8u9ZpL60k1%2FiV%2BAMDLxZJQ%3D%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20260313T075232Z&X-Amz-SignedHeaders=host&X-Amz-Expires=600&X-Amz-Credential=REDACTED_AWS_ACCESS_KEY%2F20260313%2Fap-northeast-2%2Fs3%2Faws4_request&X-Amz-Signature=39fc00b5c9f41e9f4235b80b2384f17fbca00e4b9fe057f0575a0a4b0eb0045a"
+    }
+}

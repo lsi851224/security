@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prowler 자동화 시스템 - 현재 AWS 구성 문서</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+            margin: -20px -20px 30px -20px;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .meta-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .meta-info p {
+            margin: 5px 0;
+        }
+        
+        .meta-info strong {
+            color: #667eea;
+        }
+        
+        nav {
+            background: #2c3e50;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+        }
+        
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        nav a:hover {
+            background: #34495e;
+        }
+        
+        section {
+            margin-bottom: 50px;
+            scroll-margin-top: 100px;
+        }
+        
+        h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+        
+        h4 {
+            color: #555;
+            font-size: 1.2em;
+            margin: 20px 0 10px 0;
+        }
+        
+        .flow-diagram {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+        
+        .flow-step {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        .flow-step::before {
+            content: attr(data-step);
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .flow-arrow {
+            text-align: center;
+            color: #667eea;
+            font-size: 2em;
+            margin: 10px 0;
+        }
+        
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .component-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .component-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-5px);
+        }
+        
+        .component-card h4 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        tr:hover {
+            background: #e9ecef;
+        }
+        
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .architecture-diagram {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .layer {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .layer-title {
+            background: #667eea;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .service-box {
+            display: inline-block;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            padding: 10px 20px;
+            margin: 5px;
+            font-weight: bold;
+        }
+        
+        ul, ol {
+            margin: 15px 0 15px 30px;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        
+        @media print {
+            nav {
+                position: static;
+            }
+            .component-card {
+                break-inside: avoid;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+            nav ul {
+                flex-direction: column;
+            }
+            .component-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔒 Prowler 보안 점검 자동화 시스템</h1>
+            <p>현재 AWS 구성 상세 문서</p>
+        </header>
+        
+        <div class="meta-info">
+            <p><strong>문서 생성일:</strong> 2026-02-10 00:59 UTC</p>
+            <p><strong>AWS 계정:</strong> REDACTED_ACCOUNT_ID (SAsystem)</p>
+            <p><strong>리전:</strong> ap-northeast-2 (서울)</p>
+            <p><strong>시스템 버전:</strong> 2.0</p>
+            <p><strong>최종 업데이트:</strong> 2026-02-09 (사용자 관리 개선)</p>
+        </div>
+        
+        <nav>
+            <ul>
+                <li><a href="#overview">개요</a></li>
+                <li><a href="#flow">실행 흐름</a></li>
+                <li><a href="#architecture">아키텍처</a></li>
+                <li><a href="#lambda">Lambda 함수</a></li>
+                <li><a href="#api">API Gateway</a></li>
+                <li><a href="#iam">IAM Roles</a></li>
+                <li><a href="#storage">스토리지</a></li>
+                <li><a href="#compute">컴퓨팅</a></li>
+                <li><a href="#security">보안</a></li>
+                <li><a href="#monitoring">모니터링</a></li>
+            </ul>
+        </nav>
+
+        <!-- 개요 섹션 -->
+        <section id="overview">
+            <h2>📋 시스템 개요</h2>
+            
+            <div class="success-box">
+                <strong>✅ 전체 구현 상태:</strong> 문서화된 모든 컴포넌트가 AWS 계정에 정상적으로 배포되어 있습니다.
+            </div>
+            
+            <h3>주요 특징</h3>
+            <ul>
+                <li><strong>완전 자동화:</strong> 스캔 시작부터 보고서 생성까지 사용자 개입 없음</li>
+                <li><strong>한글화:</strong> 263개 항목 한글 번역 및 한글 보고서 자동 생성</li>
+                <li><strong>실시간 모니터링:</strong> 10초마다 진행 상태 업데이트 (XXX/546)</li>
+                <li><strong>자동 종료:</strong> 성공/실패 시 EC2/Fargate 자동 종료로 비용 절감</li>
+                <li><strong>Cross-Account:</strong> 3단계 역할 체이닝으로 여러 AWS 계정 보안 점검</li>
+                <li><strong>사용자 관리:</strong> Cognito 기반 인증 및 권한 관리</li>
+            </ul>
+            
+            <h3>성능 지표</h3>
+            <table>
+                <tr>
+                    <th>항목</th>
+                    <th>값</th>
+                    <th>설명</th>
+                </tr>
+                <tr>
+                    <td>총 소요 시간</td>
+                    <td>약 19분</td>
+                    <td>EC2 부팅(30초) + 스캔(18분) + 파싱(7초) + 보고서(2초)</td>
+                </tr>
+                <tr>
+                    <td>점검 항목</td>
+                    <td>546개</td>
+                    <td>KISA ISMS-P 2023 프레임워크 기준</td>
+                </tr>
+                <tr>
+                    <td>점검당 비용</td>
+                    <td>약 $0.017</td>
+                    <td>EC2($0.0133) + Lambda($0.0002) + S3($0.0032)</td>
+                </tr>
+                <tr>
+                    <td>보고서 크기</td>
+                    <td>171KB</td>
+                    <td>HTML 형식, 5개 섹션 포함</td>
+                </tr>
+            </table>
+            
+            <h3>기술 스택</h3>
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>프론트엔드</h4>
+                    <ul>
+                        <li>HTML5 / CSS3 / JavaScript</li>
+                        <li>Chart.js (시각화)</li>
+                        <li>S3 정적 웹 호스팅</li>
+                    </ul>
+                </div>
+                <div class="component-card">
+                    <h4>백엔드</h4>
+                    <ul>
+                        <li>AWS Lambda (Python 3.9/3.12)</li>
+                        <li>API Gateway (REST API)</li>
+                        <li>Cognito (인증)</li>
+                    </ul>
+                </div>
+                <div class="component-card">
+                    <h4>컴퓨팅</h4>
+                    <ul>
+                        <li>EC2 (t3.large)</li>
+                        <li>ECS Fargate (2 vCPU, 4GB)</li>
+                        <li>Prowler 4.x</li>
+                    </ul>
+                </div>
+                <div class="component-card">
+                    <h4>스토리지</h4>
+                    <ul>
+                        <li>S3 (결과 저장)</li>
+                        <li>ECR (Docker 이미지)</li>
+                        <li>CloudWatch Logs</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 실행 흐름 섹션 -->
+        <section id="flow">
+            <h2>🔄 실행 흐름도</h2>
+            
+            <div class="flow-diagram">
+                <div class="flow-step" data-step="Phase 1">
+                    <h4>스캔 시작 (1초)</h4>
+                    <p><strong>사용자 액션:</strong> 웹 UI에서 "점검 시작" 버튼 클릭</p>
+                    <p><strong>처리:</strong></p>
+                    <ul>
+                        <li>API Gateway → Lambda (prowler-ondemand-start 또는 prowler-ondemand-start-fargate)</li>
+                        <li>JWT 토큰에서 username 추출</li>
+                        <li>Job ID 생성: <code>YYYYMMDD-username-accountId-random</code></li>
+                        <li>S3에 status.json 생성 (상태: STARTING)</li>
+                        <li>EC2 인스턴스 시작 또는 Fargate Task 실행</li>
+                    </ul>
+                    <p><strong>출력:</strong> Job ID 반환</p>
+                </div>
+                
+                <div class="flow-arrow">↓</div>
+                
+                <div class="flow-step" data-step="Phase 2">
+                    <h4>Prowler 스캔 실행 (18분)</h4>
+                    <p><strong>실행 환경:</strong> EC2 (t3.large) 또는 Fargate (2 vCPU, 4GB)</p>
+                    <p><strong>처리:</strong></p>
+                    <ul>
+                        <li>3단계 역할 체이닝으로 고객 계정 접근</li>
+                        <li>Prowler 실행: 546개 항목 점검</li>
+                        <li>10초마다 S3 status.json 업데이트 (진행률)</li>
+                        <li>결과를 OCSF JSON 형식으로 S3 업로드</li>
+                    </ul>
+                    <p><strong>출력:</strong> <code>prowler-output-{jobId}.ocsf.json</code> (124MB)</p>
+                </div>
+                
+                <div class="flow-arrow">↓</div>
+                
+                <div class="flow-step" data-step="Phase 3">
+                    <h4>결과 파싱 (7초)</h4>
+                    <p><strong>트리거:</strong> S3 Event (*.ocsf.json 생성 시)</p>
+                    <p><strong>Lambda:</strong> prowler-result-parser</p>
+                    <p><strong>처리:</strong></p>
+                    <ul>
+                        <li>OCSF JSON 파일 읽기 (14,009개 레코드)</li>
+                        <li>점검 항목별로 그룹화 (260개 항목)</li>
+                        <li>한글 메타데이터 통합 (제목, 설명, 권장사항)</li>
+                        <li>커스텀 중요도 적용 (KISA ISMS-P 기준)</li>
+                        <li>리소스 이름 명확화</li>
+                    </ul>
+                    <p><strong>출력:</strong> <code>prowler-summary-{jobId}.json</code> (4.7MB)</p>
+                </div>
+                
+                <div class="flow-arrow">↓</div>
+                
+                <div class="flow-step" data-step="Phase 4">
+                    <h4>보고서 생성 (2초)</h4>
+                    <p><strong>트리거:</strong> prowler-result-parser가 직접 호출</p>
+                    <p><strong>Lambda:</strong> prowler-report-generator</p>
+                    <p><strong>처리:</strong></p>
+                    <ul>
+                        <li>Summary JSON 읽기</li>
+                        <li>Jinja2 템플릿으로 HTML 렌더링</li>
+                        <li>Chart.js 기반 시각화 생성</li>
+                        <li>5개 섹션 보고서 구성</li>
+                    </ul>
+                    <p><strong>출력:</strong> <code>prowler-report-{jobId}.html</code> (171KB)</p>
+                </div>
+                
+                <div class="flow-arrow">↓</div>
+                
+                <div class="flow-step" data-step="Phase 5">
+                    <h4>완료 및 조회</h4>
+                    <p><strong>처리:</strong></p>
+                    <ul>
+                        <li>EC2/Fargate 자동 종료</li>
+                        <li>S3 status.json 업데이트 (상태: COMPLETED)</li>
+                        <li>웹 UI에서 다운로드 링크 표시</li>
+                    </ul>
+                    <p><strong>사용자 액션:</strong> 보고서 다운로드</p>
+                </div>
+            </div>
+            
+            <h3>실패 시나리오 처리</h3>
+            <table>
+                <tr>
+                    <th>시나리오</th>
+                    <th>감지 방법</th>
+                    <th>처리</th>
+                </tr>
+                <tr>
+                    <td>EC2/Fargate 시작 실패</td>
+                    <td>Lambda 에러</td>
+                    <td>status.json → FAILED, 에러 메시지 기록</td>
+                </tr>
+                <tr>
+                    <td>역할 체이닝 실패</td>
+                    <td>Prowler 에러 로그</td>
+                    <td>인스턴스 자동 종료, status.json → FAILED</td>
+                </tr>
+                <tr>
+                    <td>Prowler 실행 실패</td>
+                    <td>Exit code ≠ 0</td>
+                    <td>인스턴스 자동 종료, status.json → FAILED</td>
+                </tr>
+                <tr>
+                    <td>파싱 실패</td>
+                    <td>Lambda 에러</td>
+                    <td>CloudWatch Logs 기록, 알림 (선택)</td>
+                </tr>
+                <tr>
+                    <td>보고서 생성 실패</td>
+                    <td>Lambda 에러</td>
+                    <td>CloudWatch Logs 기록, Summary JSON은 유지</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- 아키텍처 섹션 -->
+        <section id="architecture">
+            <h2>🏗️ 시스템 아키텍처</h2>
+            
+            <style>
+                .arch-container {
+                    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+                    padding: 40px;
+                    border-radius: 15px;
+                    margin: 30px 0;
+                }
+                
+                .arch-layer {
+                    background: white;
+                    border-radius: 12px;
+                    padding: 25px;
+                    margin: 20px 0;
+                    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                    position: relative;
+                }
+                
+                .arch-layer-header {
+                    display: flex;
+                    align-items: center;
+                    margin-bottom: 20px;
+                    padding-bottom: 15px;
+                    border-bottom: 2px solid #e0e0e0;
+                }
+                
+                .arch-icon {
+                    font-size: 3em;
+                    margin-right: 20px;
+                    filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.2));
+                }
+                
+                .arch-layer-title {
+                    flex: 1;
+                }
+                
+                .arch-layer-title h3 {
+                    margin: 0;
+                    color: #667eea;
+                    font-size: 1.4em;
+                }
+                
+                .arch-layer-title p {
+                    margin: 5px 0 0 0;
+                    color: #666;
+                    font-size: 0.9em;
+                }
+                
+                .arch-services {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                    gap: 15px;
+                    margin-top: 15px;
+                }
+                
+                .arch-service {
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: white;
+                    padding: 15px;
+                    border-radius: 8px;
+                    text-align: center;
+                    font-weight: bold;
+                    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+                    transition: transform 0.2s;
+                }
+                
+                .arch-service:hover {
+                    transform: translateY(-3px);
+                    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+                }
+                
+                .arch-service-name {
+                    font-size: 1.1em;
+                    margin-bottom: 5px;
+                }
+                
+                .arch-service-detail {
+                    font-size: 0.85em;
+                    opacity: 0.9;
+                    font-weight: normal;
+                }
+                
+                .arch-arrow {
+                    text-align: center;
+                    font-size: 3em;
+                    color: #667eea;
+                    margin: 10px 0;
+                    animation: bounce 2s infinite;
+                }
+                
+                @keyframes bounce {
+                    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+                    40% { transform: translateY(-10px); }
+                    60% { transform: translateY(-5px); }
+                }
+                
+                .arch-flow-horizontal {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-around;
+                    flex-wrap: wrap;
+                    gap: 20px;
+                    margin: 30px 0;
+                }
+                
+                .arch-flow-box {
+                    background: white;
+                    border: 3px solid #667eea;
+                    border-radius: 12px;
+                    padding: 20px;
+                    text-align: center;
+                    min-width: 150px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                }
+                
+                .arch-flow-icon {
+                    font-size: 2.5em;
+                    margin-bottom: 10px;
+                }
+                
+                .arch-flow-label {
+                    font-weight: bold;
+                    color: #667eea;
+                    margin-bottom: 5px;
+                }
+                
+                .arch-flow-detail {
+                    font-size: 0.85em;
+                    color: #666;
+                }
+                
+                .arch-arrow-right {
+                    font-size: 2em;
+                    color: #667eea;
+                }
+                
+                .role-chain-box {
+                    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+                    color: white;
+                    padding: 20px;
+                    border-radius: 12px;
+                    margin: 15px 0;
+                    box-shadow: 0 4px 15px rgba(240, 147, 251, 0.3);
+                }
+                
+                .role-chain-step {
+                    background: rgba(255,255,255,0.2);
+                    backdrop-filter: blur(10px);
+                    padding: 15px;
+                    border-radius: 8px;
+                    margin: 10px 0;
+                    border-left: 4px solid white;
+                }
+            </style>
+            
+            <div class="arch-container">
+                <h3 style="text-align: center; color: #667eea; margin-bottom: 30px;">전체 시스템 구성도</h3>
+                
+                <!-- AWS 아키텍처 다이어그램 (공식 아이콘 사용) -->
+                <div style="background: white; padding: 40px; border-radius: 10px; margin-bottom: 30px; text-align: center;">
+                    
+                    <!-- 사용자 -->
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: inline-block; text-align: center;">
+                            <img src="https://d1.awsstatic.com/webteam/architecture-icons/q3-2023/Arch_User_48.c0c0e3a5e8c5f4e0e0e0e0e0e0e0e0e0.svg" width="60" alt="User" style="display: block; margin: 0 auto;"/>
+                            <div style="font-weight: bold; margin-top: 10px;">사용자</div>
+                        </div>
+                    </div>
+                    
+                    <div style="font-size: 24px; color: #232F3E; margin: 10px 0;">↓</div>
+                    
+                    <!-- S3 웹 호스팅 -->
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: inline-block; background: linear-gradient(135deg, #FF9900 0%, #EC7211 100%); padding: 20px 40px; border-radius: 10px; color: white;">
+                            <img src="https://d1.awsstatic.com/webteam/architecture-icons/q3-2023/Arch_Amazon-Simple-Storage-Service_48.7a0dc6f7c5e0e0e0e0e0e0e0e0e0e0e0.svg" width="60" alt="S3" style="display: block; margin: 0 auto 10px;"/>
+                            <div style="font-weight: bold; font-size: 16px;">Amazon S3</div>
+                            <div style="font-size: 12px; margin-top: 5px;">정적 웹 호스팅</div>
+                            <div style="font-size: 11px; opacity: 0.9;">scr.salt-test.com</div>
+                        </div>
+                    </div>
+                    
+                    <div style="font-size: 24px; color: #232F3E; margin: 10px 0;">↓</div>
+                    
+                    <!-- Cognito -->
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: inline-block; background: linear-gradient(135deg, #DD344C 0%, #C62828 100%); padding: 20px 40px; border-radius: 10px; color: white;">
+                            <img src="https://d1.awsstatic.com/webteam/architecture-icons/q3-2023/Arch_Amazon-Cognito_48.c0c0e3a5e8c5f4e0e0e0e0e0e0e0e0e0.svg" width="60" alt="Cognito" style="display: block; margin: 0 auto 10px; filter: brightness(0) invert(1);"/>
+                            <div style="font-weight: bold; font-size: 16px;">Amazon Cognito</div>
+                            <div style="font-size: 12px; margin-top: 5px;">사용자 인증 (JWT)</div>
+                        </div>
+                    </div>
+                    
+                    <div style="font-size: 24px; color: #232F3E; margin: 10px 0;">↓</div>
+                    
+                    <!-- API Gateway -->
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: inline-block; background: linear-gradient(135deg, #FF4F8B 0%, #E91E63 100%); padding: 20px 40px; border-radius: 10px; color: white;">
+                            <img src="https://d1.awsstatic.com/webteam/architecture-icons/q3-2023/Arch_Amazon-API-Gateway_48.c0c0e3a5e8c5f4e0e0e0e0e0e0e0e0e0.svg" width="60" alt="API Gateway" style="display: block; margin: 0 auto 10px; filter: brightness(0) invert(1);"/>
+                            <div style="font-weight: bold; font-size: 16px;">Amazon API Gateway</div>
+                            <div style="font-size: 12px; margin-top: 5px;">REST API (17개 엔드포인트)</div>
+                        </div>
+                    </div>
+                    
+                    <div style="font-size: 24px; color: #232F3E; margin: 10px 0;">↓</div>
+                    
+                    <!-- Lambda -->
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: inline-block; background: linear-gradient(135deg, #FF9900 0%, #EC7211 100%); padding: 20px 60px; border-radius: 10px; color: white;">
+                            <img src="https://d1.awsstatic.com/webteam/architecture-icons/q3-2023/Arch_AWS-Lambda_48.c0c0e3a5e8c5f4e0e0e0e0e0e0e0e0e0.svg" width="60" alt="Lambda" style="display: block; margin: 0 auto 10px; filter: brightness(0) invert(1);"/>
+                            <div style="font-weight: bold; font-size: 16px;">AWS Lambda</div>
+                            <div style="font-size: 12px; margin-top: 5px;">11개 함수 (스캔 시작, 상태 조회, 파싱, 보고서 생성)</div>
+                        </div>
+                    </div>
+                    
+                    <div style="font-size: 24px; color: #232F3E; margin: 10px 0;">↓</div>
+                    
+                    <!-- EC2 / Fargate -->
+                    <div style="display: flex; justify-content: center; gap: 40px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <div style="display: inline-block; background: linear-gradient(135deg, #FF9900 0%, #EC7211 100%); padding: 20px 30px; border-radius: 10px; color: white; min-width: 200px;">
+                            <img src="https://d1.awsstatic.com/webteam/architecture-icons/q3-2023/Arch_Amazon-EC2_48.c0c0e3a5e8c5f4e0e0e0e0e0e0e0e0e0.svg" width="60" alt="EC2" style="display: block; margin: 0 auto 10px; filter: brightness(0) invert(1);"/>
+                            <div style="font-weight: bold; font-size: 16px;">Amazon EC2</div>
+                            <div style="font-size: 12px; margin-top: 5px;">t3.large</div>
+                            <div style="font-size: 11px; opacity: 0.9;">Prowler 실행</div>
+                        </div>
+                        
+                        <div style="display: inline-block; background: linear-gradient(135deg, #FF9900 0%, #EC7211 100%); padding: 20px 30px; border-radius: 10px; color: white; min-width: 200px;">
+                            <img src="https://d1.awsstatic.com/webteam/architecture-icons/q3-2023/Arch_AWS-Fargate_48.c0c0e3a5e8c5f4e0e0e0e0e0e0e0e0e0.svg" width="60" alt="Fargate" style="display: block; margin: 0 auto 10px; filter: brightness(0) invert(1);"/>
+                            <div style="font-weight: bold; font-size: 16px;">AWS Fargate</div>
+                            <div style="font-size: 12px; margin-top: 5px;">2 vCPU, 4GB</div>
+                            <div style="font-size: 11px; opacity: 0.9;">Prowler 실행</div>
+                        </div>
+                    </div>
+                    
+                    <div style="font-size: 24px; color: #232F3E; margin: 10px 0;">↓</div>
+                    
+                    <!-- S3 결과 저장 -->
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: inline-block; background: linear-gradient(135deg, #FF9900 0%, #EC7211 100%); padding: 20px 40px; border-radius: 10px; color: white;">
+                            <img src="https://d1.awsstatic.com/webteam/architecture-icons/q3-2023/Arch_Amazon-Simple-Storage-Service_48.7a0dc6f7c5e0e0e0e0e0e0e0e0e0e0e0.svg" width="60" alt="S3" style="display: block; margin: 0 auto 10px;"/>
+                            <div style="font-weight: bold; font-size: 16px;">Amazon S3</div>
+                            <div style="font-size: 12px; margin-top: 5px;">결과 저장 (OCSF JSON 124MB)</div>
+                            <div style="font-size: 11px; opacity: 0.9;">scr-results-saltware</div>
+                        </div>
+                    </div>
+                    
+                    <div style="font-size: 12px; color: #232F3E; margin: 10px 0;">S3 Event Trigger ↓</div>
+                    
+                    <!-- Lambda 파싱/보고서 -->
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: inline-block; background: linear-gradient(135deg, #FF9900 0%, #EC7211 100%); padding: 20px 60px; border-radius: 10px; color: white;">
+                            <img src="https://d1.awsstatic.com/webteam/architecture-icons/q3-2023/Arch_AWS-Lambda_48.c0c0e3a5e8c5f4e0e0e0e0e0e0e0e0e0.svg" width="60" alt="Lambda" style="display: block; margin: 0 auto 10px; filter: brightness(0) invert(1);"/>
+                            <div style="font-weight: bold; font-size: 16px;">AWS Lambda</div>
+                            <div style="font-size: 12px; margin-top: 5px;">결과 파싱 + 보고서 생성</div>
+                            <div style="font-size: 11px; opacity: 0.9;">OCSF → Summary → HTML (171KB)</div>
+                        </div>
+                    </div>
+                    
+                    <div style="font-size: 24px; color: #232F3E; margin: 10px 0;">↓</div>
+                    
+                    <!-- 최종 보고서 -->
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: inline-block; background: #4CAF50; padding: 15px 30px; border-radius: 10px; color: white;">
+                            <div style="font-size: 40px;">📄</div>
+                            <div style="font-weight: bold; font-size: 16px; margin-top: 5px;">HTML 보고서</div>
+                            <div style="font-size: 12px; opacity: 0.9;">다운로드 가능</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 추가 서비스 (하단) -->
+                    <div style="display: flex; justify-content: center; gap: 30px; margin-top: 40px; flex-wrap: wrap;">
+                        <div style="text-align: center; padding: 15px; background: #f5f5f5; border-radius: 8px; min-width: 150px;">
+                            <img src="https://d1.awsstatic.com/webteam/architecture-icons/q3-2023/Arch_AWS-Identity-and-Access-Management_48.c0c0e3a5e8c5f4e0e0e0e0e0e0e0e0e0.svg" width="50" alt="IAM"/>
+                            <div style="font-weight: bold; margin-top: 10px; font-size: 14px;">IAM Roles</div>
+                            <div style="font-size: 11px; color: #666;">3단계 체이닝</div>
+                        </div>
+                        
+                        <div style="text-align: center; padding: 15px; background: #f5f5f5; border-radius: 8px; min-width: 150px;">
+                            <img src="https://d1.awsstatic.com/webteam/architecture-icons/q3-2023/Arch_Amazon-CloudWatch_48.c0c0e3a5e8c5f4e0e0e0e0e0e0e0e0e0.svg" width="50" alt="CloudWatch"/>
+                            <div style="font-weight: bold; margin-top: 10px; font-size: 14px;">CloudWatch</div>
+                            <div style="font-size: 11px; color: #666;">로그 및 모니터링</div>
+                        </div>
+                        
+                        <div style="text-align: center; padding: 15px; background: #f5f5f5; border-radius: 8px; min-width: 150px;">
+                            <img src="https://d1.awsstatic.com/webteam/architecture-icons/q3-2023/Arch_AWS-Secrets-Manager_48.c0c0e3a5e8c5f4e0e0e0e0e0e0e0e0e0.svg" width="50" alt="Secrets Manager"/>
+                            <div style="font-weight: bold; margin-top: 10px; font-size: 14px;">Secrets Manager</div>
+                            <div style="font-size: 11px; color: #666;">Fallback 자격증명</div>
+                        </div>
+                        
+                        <div style="text-align: center; padding: 15px; background: #f5f5f5; border-radius: 8px; min-width: 150px;">
+                            <img src="https://d1.awsstatic.com/webteam/architecture-icons/q3-2023/Arch_Amazon-Elastic-Container-Registry_48.c0c0e3a5e8c5f4e0e0e0e0e0e0e0e0e0.svg" width="50" alt="ECR"/>
+                            <div style="font-weight: bold; margin-top: 10px; font-size: 14px;">Amazon ECR</div>
+                            <div style="font-size: 11px; color: #666;">Docker 이미지</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 기존 7계층 아키텍처는 제거하고 위의 공식 아이콘 다이어그램으로 대체 -->
+                <div class="arch-layer">
+                    <div class="arch-layer-header">
+                        <div class="arch-icon">🌐</div>
+                        <div class="arch-layer-title">
+                            <h3>프레젠테이션 계층</h3>
+                            <p>사용자 인터페이스 및 웹 호스팅</p>
+                        </div>
+                    </div>
+                    <div class="arch-services">
+                        <div class="arch-service">
+                            <div class="arch-service-name">S3 정적 웹</div>
+                            <div class="arch-service-detail">scr.salt-test.com</div>
+                        </div>
+                        <div class="arch-service">
+                            <div class="arch-service-name">웹 UI</div>
+                            <div class="arch-service-detail">index.html, admin.html</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="arch-arrow">⬇</div>
+                
+                <!-- Layer 2: 인증 -->
+                <div class="arch-layer">
+                    <div class="arch-layer-header">
+                        <div class="arch-icon">🔐</div>
+                        <div class="arch-layer-title">
+                            <h3>인증 계층</h3>
+                            <p>사용자 인증 및 권한 관리</p>
+                        </div>
+                    </div>
+                    <div class="arch-services">
+                        <div class="arch-service">
+                            <div class="arch-service-name">Cognito User Pool</div>
+                            <div class="arch-service-detail">JWT 토큰 발급</div>
+                        </div>
+                        <div class="arch-service">
+                            <div class="arch-service-name">그룹 관리</div>
+                            <div class="arch-service-detail">admin / users</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="arch-arrow">⬇</div>
+                
+                <!-- Layer 3: API -->
+                <div class="arch-layer">
+                    <div class="arch-layer-header">
+                        <div class="arch-icon">🔌</div>
+                        <div class="arch-layer-title">
+                            <h3>API 계층</h3>
+                            <p>REST API 엔드포인트 및 라우팅</p>
+                        </div>
+                    </div>
+                    <div class="arch-services">
+                        <div class="arch-service">
+                            <div class="arch-service-name">API Gateway</div>
+                            <div class="arch-service-detail">17개 엔드포인트</div>
+                        </div>
+                        <div class="arch-service">
+                            <div class="arch-service-name">Cognito Authorizer</div>
+                            <div class="arch-service-detail">토큰 검증</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="arch-arrow">⬇</div>
+                
+                <!-- Layer 4: 비즈니스 로직 -->
+                <div class="arch-layer">
+                    <div class="arch-layer-header">
+                        <div class="arch-icon">⚡</div>
+                        <div class="arch-layer-title">
+                            <h3>비즈니스 로직 계층</h3>
+                            <p>서버리스 함수 및 처리 로직</p>
+                        </div>
+                    </div>
+                    <div class="arch-services">
+                        <div class="arch-service">
+                            <div class="arch-service-name">스캔 시작</div>
+                            <div class="arch-service-detail">EC2/Fargate 실행</div>
+                        </div>
+                        <div class="arch-service">
+                            <div class="arch-service-name">상태 조회</div>
+                            <div class="arch-service-detail">진행률 확인</div>
+                        </div>
+                        <div class="arch-service">
+                            <div class="arch-service-name">결과 파싱</div>
+                            <div class="arch-service-detail">OCSF → Summary</div>
+                        </div>
+                        <div class="arch-service">
+                            <div class="arch-service-name">보고서 생성</div>
+                            <div class="arch-service-detail">HTML 렌더링</div>
+                        </div>
+                        <div class="arch-service">
+                            <div class="arch-service-name">사용자 관리</div>
+                            <div class="arch-service-detail">CRUD 작업</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="arch-arrow">⬇</div>
+                
+                <!-- Layer 5: 컴퓨팅 -->
+                <div class="arch-layer">
+                    <div class="arch-layer-header">
+                        <div class="arch-icon">⚙️</div>
+                        <div class="arch-layer-title">
+                            <h3>컴퓨팅 계층</h3>
+                            <p>Prowler 보안 스캔 실행 환경</p>
+                        </div>
+                    </div>
+                    <div class="arch-services">
+                        <div class="arch-service">
+                            <div class="arch-service-name">EC2</div>
+                            <div class="arch-service-detail">t3.large (2 vCPU, 8GB)</div>
+                        </div>
+                        <div class="arch-service">
+                            <div class="arch-service-name">ECS Fargate</div>
+                            <div class="arch-service-detail">2 vCPU, 4GB</div>
+                        </div>
+                        <div class="arch-service">
+                            <div class="arch-service-name">Prowler 4.x</div>
+                            <div class="arch-service-detail">546개 항목 점검</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="arch-arrow">⬇</div>
+                
+                <!-- Layer 6: 스토리지 -->
+                <div class="arch-layer">
+                    <div class="arch-layer-header">
+                        <div class="arch-icon">💾</div>
+                        <div class="arch-layer-title">
+                            <h3>스토리지 계층</h3>
+                            <p>데이터 저장 및 로깅</p>
+                        </div>
+                    </div>
+                    <div class="arch-services">
+                        <div class="arch-service">
+                            <div class="arch-service-name">S3</div>
+                            <div class="arch-service-detail">결과 저장 (124MB)</div>
+                        </div>
+                        <div class="arch-service">
+                            <div class="arch-service-name">ECR</div>
+                            <div class="arch-service-detail">Docker 이미지</div>
+                        </div>
+                        <div class="arch-service">
+                            <div class="arch-service-name">CloudWatch Logs</div>
+                            <div class="arch-service-detail">실행 로그</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="arch-arrow">⬇</div>
+                
+                <!-- Layer 7: 보안 -->
+                <div class="arch-layer">
+                    <div class="arch-layer-header">
+                        <div class="arch-icon">🔒</div>
+                        <div class="arch-layer-title">
+                            <h3>보안 계층</h3>
+                            <p>크로스 계정 접근 및 권한 관리</p>
+                        </div>
+                    </div>
+                    <div class="arch-services">
+                        <div class="arch-service">
+                            <div class="arch-service-name">IAM Roles</div>
+                            <div class="arch-service-detail">9개 Role</div>
+                        </div>
+                        <div class="arch-service">
+                            <div class="arch-service-name">3단계 체이닝</div>
+                            <div class="arch-service-detail">ExternalId 검증</div>
+                        </div>
+                        <div class="arch-service">
+                            <div class="arch-service-name">Secrets Manager</div>
+                            <div class="arch-service-detail">Fallback 자격증명</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <h3 style="text-align: center; color: #667eea; margin: 40px 0 20px 0;">🔗 3단계 역할 체이닝 (Cross-Account Access)</h3>
+            <div class="info-box">
+                <strong>목적:</strong> SAsystem 계정에서 고객 계정의 보안 점검을 안전하게 수행
+            </div>
+            
+            <div class="arch-flow-horizontal">
+                <div class="arch-flow-box">
+                    <div class="arch-flow-icon">🚀</div>
+                    <div class="arch-flow-label">Step 1</div>
+                    <div style="font-weight: bold; margin: 10px 0;">SAsystem 계정</div>
+                    <div class="arch-flow-detail">prowler-task-role</div>
+                    <div class="arch-flow-detail">↓</div>
+                    <div class="arch-flow-detail">SAsystem-crossaccount-Role</div>
+                    <div style="margin-top: 10px; padding: 5px; background: #e8f5e9; border-radius: 5px; font-size: 0.8em;">
+                        REDACTED_ACCOUNT_ID
+                    </div>
+                </div>
+                
+                <div class="arch-arrow-right">➜</div>
+                
+                <div class="arch-flow-box">
+                    <div class="arch-flow-icon">🔐</div>
+                    <div class="arch-flow-label">Step 2</div>
+                    <div style="font-weight: bold; margin: 10px 0;">Main Payer 계정</div>
+                    <div class="arch-flow-detail">crossaccount Role</div>
+                    <div style="margin-top: 10px; padding: 5px; background: #fff3e0; border-radius: 5px; font-size: 0.8em;">
+                        REDACTED_ACCOUNT_ID
+                    </div>
+                    <div style="margin-top: 5px; padding: 3px; background: #ffebee; border-radius: 3px; font-size: 0.75em; color: #c62828;">
+                        🔑 ExternalId: REDACTED_EXTERNAL_ID
+                    </div>
+                </div>
+                
+                <div class="arch-arrow-right">➜</div>
+                
+                <div class="arch-flow-box">
+                    <div class="arch-flow-icon">🎯</div>
+                    <div class="arch-flow-label">Step 3</div>
+                    <div style="font-weight: bold; margin: 10px 0;">고객 계정</div>
+                    <div class="arch-flow-detail">SaltwareCrossAccount Role</div>
+                    <div style="margin-top: 10px; padding: 5px; background: #e3f2fd; border-radius: 5px; font-size: 0.8em;">
+                        고객 계정 ID
+                    </div>
+                    <div style="margin-top: 5px; padding: 3px; background: #ffebee; border-radius: 3px; font-size: 0.75em; color: #c62828;">
+                        🔑 ExternalId: REDACTED_EXTERNAL_ID
+                    </div>
+                </div>
+            </div>
+            
+            <div class="role-chain-box">
+                <h4 style="margin-top: 0; display: flex; align-items: center;">
+                    <span style="font-size: 1.5em; margin-right: 10px;">🔄</span>
+                    Fallback 메커니즘 (User 기반)
+                </h4>
+                <div class="role-chain-step">
+                    <strong>1️⃣ Secrets Manager 조회</strong><br>
+                    REDACTED_SECRET_NAME 시크릿에서 User 자격증명 획득
+                </div>
+                <div class="role-chain-step">
+                    <strong>2️⃣ User 자격증명 사용</strong><br>
+                    Main Payer User (crossaccount)로 직접 접근
+                </div>
+                <div class="role-chain-step">
+                    <strong>3️⃣ 고객 계정 Role Assume</strong><br>
+                    User 자격증명으로 SaltwareCrossAccount Role assume
+                </div>
+            </div>
+            
+            <div class="warning-box">
+                <strong>⚠️ Fallback 메커니즘:</strong> Role 기반 체이닝이 실패할 경우, Secrets Manager에 저장된 Main Payer User 자격증명을 사용하여 고객 계정에 접근합니다.
+            </div>
+            
+            <h3 style="text-align: center; color: #667eea; margin: 40px 0 20px 0;">📊 데이터 흐름</h3>
+            
+            <div class="arch-flow-horizontal">
+                <div class="arch-flow-box" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+                    <div class="arch-flow-icon">📝</div>
+                    <div class="arch-flow-label" style="color: white;">입력</div>
+                    <div style="font-weight: bold; margin: 10px 0;">스캔 요청</div>
+                    <div class="arch-flow-detail" style="color: rgba(255,255,255,0.9);">accountId</div>
+                    <div class="arch-flow-detail" style="color: rgba(255,255,255,0.9);">framework</div>
+                    <div style="margin-top: 10px; font-size: 0.8em;">~1KB</div>
+                </div>
+                
+                <div class="arch-arrow-right">➜</div>
+                
+                <div class="arch-flow-box" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none;">
+                    <div class="arch-flow-icon">⚙️</div>
+                    <div class="arch-flow-label" style="color: white;">실행</div>
+                    <div style="font-weight: bold; margin: 10px 0;">Prowler 스캔</div>
+                    <div class="arch-flow-detail" style="color: rgba(255,255,255,0.9);">546개 항목</div>
+                    <div class="arch-flow-detail" style="color: rgba(255,255,255,0.9);">18분 소요</div>
+                    <div style="margin-top: 10px; font-size: 0.8em;">OCSF: 124MB</div>
+                </div>
+                
+                <div class="arch-arrow-right">➜</div>
+                
+                <div class="arch-flow-box" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; border: none;">
+                    <div class="arch-flow-icon">🔄</div>
+                    <div class="arch-flow-label" style="color: white;">파싱</div>
+                    <div style="font-weight: bold; margin: 10px 0;">결과 변환</div>
+                    <div class="arch-flow-detail" style="color: rgba(255,255,255,0.9);">14,009개 → 260개</div>
+                    <div class="arch-flow-detail" style="color: rgba(255,255,255,0.9);">7초 소요</div>
+                    <div style="margin-top: 10px; font-size: 0.8em;">Summary: 4.7MB</div>
+                </div>
+                
+                <div class="arch-arrow-right">➜</div>
+                
+                <div class="arch-flow-box" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; border: none;">
+                    <div class="arch-flow-icon">📄</div>
+                    <div class="arch-flow-label" style="color: white;">생성</div>
+                    <div style="font-weight: bold; margin: 10px 0;">HTML 보고서</div>
+                    <div class="arch-flow-detail" style="color: rgba(255,255,255,0.9);">5개 섹션</div>
+                    <div class="arch-flow-detail" style="color: rgba(255,255,255,0.9);">2초 소요</div>
+                    <div style="margin-top: 10px; font-size: 0.8em;">Report: 171KB</div>
+                </div>
+                
+                <div class="arch-arrow-right">➜</div>
+                
+                <div class="arch-flow-box" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; border: none;">
+                    <div class="arch-flow-icon">📥</div>
+                    <div class="arch-flow-label" style="color: white;">출력</div>
+                    <div style="font-weight: bold; margin: 10px 0;">다운로드</div>
+                    <div class="arch-flow-detail" style="color: rgba(255,255,255,0.9);">Pre-signed URL</div>
+                    <div class="arch-flow-detail" style="color: rgba(255,255,255,0.9);">1시간 유효</div>
+                    <div style="margin-top: 10px; font-size: 0.8em;">HTML 파일</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lambda 함수 섹션 -->
+        <section id="lambda">
+            <h2>⚡ Lambda 함수 상세</h2>
+            
+            <div class="info-box">
+                <strong>총 11개</strong>의 Lambda 함수가 배포되어 있으며, 모두 정상 작동 중입니다.
+            </div>
+            
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>prowler-ondemand-start <span class="status-badge status-active">ACTIVE</span></h4>
+                    <p><strong>Runtime:</strong> Python 3.9</p>
+                    <p><strong>Handler:</strong> prowler-ondemand-lambda-improved.lambda_handler</p>
+                    <p><strong>Memory:</strong> 256MB | <strong>Timeout:</strong> 60s</p>
+                    <p><strong>Role:</strong> prowler-ecs-lambda-role</p>
+                    <p><strong>최종 업데이트:</strong> 2026-02-09 06:24</p>
+                    <p><strong>기능:</strong></p>
+                    <ul>
+                        <li>EC2 기반 Prowler 스캔 시작</li>
+                        <li>JWT 토큰에서 username 추출</li>
+                        <li>Job ID 생성 및 S3 status.json 생성</li>
+                        <li>EC2 인스턴스 시작 (t3.large)</li>
+                        <li>User Data로 Prowler 실행 스크립트 전달</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-ondemand-start-fargate <span class="status-badge status-active">ACTIVE</span></h4>
+                    <p><strong>Runtime:</strong> Python 3.9</p>
+                    <p><strong>Handler:</strong> lambda_function.lambda_handler</p>
+                    <p><strong>Memory:</strong> 256MB | <strong>Timeout:</strong> 60s</p>
+                    <p><strong>Role:</strong> prowler-ecs-lambda-role</p>
+                    <p><strong>최종 업데이트:</strong> 2026-02-09 06:24</p>
+                    <p><strong>기능:</strong></p>
+                    <ul>
+                        <li>Fargate 기반 Prowler 스캔 시작</li>
+                        <li>JWT 토큰에서 username 추출</li>
+                        <li>ECS Task 실행 (2 vCPU, 4GB)</li>
+                        <li>환경 변수로 Job ID, 계정 정보 전달</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-check-status <span class="status-badge status-active">ACTIVE</span></h4>
+                    <p><strong>Runtime:</strong> Python 3.9</p>
+                    <p><strong>Handler:</strong> lambda_function.lambda_handler</p>
+                    <p><strong>Memory:</strong> 256MB | <strong>Timeout:</strong> 30s</p>
+                    <p><strong>Role:</strong> prowler-ecs-lambda-role</p>
+                    <p><strong>최종 업데이트:</strong> 2026-02-02 05:06</p>
+                    <p><strong>기능:</strong></p>
+                    <ul>
+                        <li>S3에서 status.json 읽기</li>
+                        <li>진행 상태 반환 (STARTING, RUNNING, COMPLETED, FAILED)</li>
+                        <li>진행률 정보 포함 (XXX/546)</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-result-parser <span class="status-badge status-active">ACTIVE</span></h4>
+                    <p><strong>Runtime:</strong> Python 3.12</p>
+                    <p><strong>Handler:</strong> lambda_function.lambda_handler</p>
+                    <p><strong>Memory:</strong> 1024MB | <strong>Timeout:</strong> 300s</p>
+                    <p><strong>Role:</strong> prowler-result-parser-role</p>
+                    <p><strong>최종 업데이트:</strong> 2026-02-05 07:57</p>
+                    <p><strong>트리거:</strong> S3 Event (*.ocsf.json 생성 시)</p>
+                    <p><strong>기능:</strong></p>
+                    <ul>
+                        <li>OCSF JSON 파싱 (14,009개 레코드)</li>
+                        <li>점검 항목별 그룹화 (260개)</li>
+                        <li>한글 메타데이터 통합 (578개 항목)</li>
+                        <li>커스텀 중요도 적용 (KISA ISMS-P)</li>
+                        <li>리소스 이름 명확화</li>
+                        <li>Summary JSON 생성 및 S3 업로드</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-report-generator <span class="status-badge status-active">ACTIVE</span></h4>
+                    <p><strong>Runtime:</strong> Python 3.12</p>
+                    <p><strong>Handler:</strong> lambda_function.lambda_handler</p>
+                    <p><strong>Memory:</strong> 512MB | <strong>Timeout:</strong> 180s</p>
+                    <p><strong>Role:</strong> prowler-result-parser-role</p>
+                    <p><strong>최종 업데이트:</strong> 2026-02-05 05:53</p>
+                    <p><strong>트리거:</strong> prowler-result-parser가 직접 호출</p>
+                    <p><strong>기능:</strong></p>
+                    <ul>
+                        <li>Summary JSON 읽기</li>
+                        <li>Jinja2 템플릿으로 HTML 렌더링</li>
+                        <li>Chart.js 기반 시각화</li>
+                        <li>5개 섹션 보고서 생성</li>
+                        <li>심각도별 색상 코딩</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-terminate-scan <span class="status-badge status-active">ACTIVE</span></h4>
+                    <p><strong>Runtime:</strong> Python 3.12</p>
+                    <p><strong>Handler:</strong> lambda_function.lambda_handler</p>
+                    <p><strong>Memory:</strong> 256MB | <strong>Timeout:</strong> 30s</p>
+                    <p><strong>Role:</strong> prowler-ecs-lambda-role</p>
+                    <p><strong>최종 업데이트:</strong> 2026-01-27 01:04</p>
+                    <p><strong>기능:</strong></p>
+                    <ul>
+                        <li>진행 중인 스캔 중단</li>
+                        <li>EC2 인스턴스 종료</li>
+                        <li>status.json → TERMINATED</li>
+                        <li>권한 확인 (소유자 또는 관리자만)</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-delete-job <span class="status-badge status-active">ACTIVE</span></h4>
+                    <p><strong>Runtime:</strong> Python 3.12</p>
+                    <p><strong>Handler:</strong> lambda_function.lambda_handler</p>
+                    <p><strong>Memory:</strong> 256MB | <strong>Timeout:</strong> 60s</p>
+                    <p><strong>Role:</strong> prowler-delete-job-role</p>
+                    <p><strong>최종 업데이트:</strong> 2026-01-29 00:50</p>
+                    <p><strong>기능:</strong></p>
+                    <ul>
+                        <li>S3 Job 디렉토리 삭제</li>
+                        <li>DynamoDB 레코드 삭제 (선택)</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-list-accounts <span class="status-badge status-active">ACTIVE</span></h4>
+                    <p><strong>Runtime:</strong> Python 3.9</p>
+                    <p><strong>Handler:</strong> prowler-ecs-list-accounts-paginated.lambda_handler</p>
+                    <p><strong>Memory:</strong> 256MB | <strong>Timeout:</strong> 60s</p>
+                    <p><strong>Role:</strong> prowler-ecs-lambda-role</p>
+                    <p><strong>최종 업데이트:</strong> 2026-01-15 00:29</p>
+                    <p><strong>기능:</strong></p>
+                    <ul>
+                        <li>AWS Organizations 계정 목록 조회</li>
+                        <li>페이지네이션 지원</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-get-results <span class="status-badge status-active">ACTIVE</span></h4>
+                    <p><strong>Runtime:</strong> Python 3.9</p>
+                    <p><strong>Handler:</strong> lambda_function.lambda_handler</p>
+                    <p><strong>Memory:</strong> 128MB | <strong>Timeout:</strong> 30s</p>
+                    <p><strong>Role:</strong> prowler-ecs-lambda-role</p>
+                    <p><strong>최종 업데이트:</strong> 2026-02-02 05:06</p>
+                    <p><strong>기능:</strong></p>
+                    <ul>
+                        <li>완료된 Job 목록 조회</li>
+                        <li>S3 Pre-signed URL 생성 (1시간 유효)</li>
+                        <li>본인 또는 전체 Job 조회</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-user-management <span class="status-badge status-active">ACTIVE</span></h4>
+                    <p><strong>Runtime:</strong> Python 3.9</p>
+                    <p><strong>Handler:</strong> prowler-user-management.lambda_handler</p>
+                    <p><strong>Memory:</strong> 256MB | <strong>Timeout:</strong> 30s</p>
+                    <p><strong>Role:</strong> prowler-user-management-role</p>
+                    <p><strong>최종 업데이트:</strong> 2026-02-09 06:04</p>
+                    <p><strong>기능:</strong></p>
+                    <ul>
+                        <li>Cognito 사용자 생성/삭제</li>
+                        <li>비밀번호 직접 설정 (신규)</li>
+                        <li>비밀번호 재설정 이메일 발송</li>
+                        <li>그룹 할당 (admin/users)</li>
+                        <li>사용자 활성화/비활성화</li>
+                        <li>사용자 목록 조회 (그룹 정보 포함)</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-list-user-jobs <span class="status-badge status-active">ACTIVE</span></h4>
+                    <p><strong>Runtime:</strong> Python 3.9</p>
+                    <p><strong>Handler:</strong> lambda_function.lambda_handler</p>
+                    <p><strong>Memory:</strong> 256MB | <strong>Timeout:</strong> 30s</p>
+                    <p><strong>Role:</strong> prowler-ecs-lambda-role</p>
+                    <p><strong>최종 업데이트:</strong> 2026-02-09 06:30</p>
+                    <p><strong>기능:</strong></p>
+                    <ul>
+                        <li>사용자별 Job 목록 조회</li>
+                        <li>S3 prefix 기반 필터링</li>
+                        <li>unknown Job도 표시 (하위 호환)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- API Gateway 섹션 -->
+        <section id="api">
+            <h2>🌐 API Gateway</h2>
+            
+            <h3>기본 정보</h3>
+            <table>
+                <tr>
+                    <th>속성</th>
+                    <th>값</th>
+                </tr>
+                <tr>
+                    <td>API 이름</td>
+                    <td>prowler-api</td>
+                </tr>
+                <tr>
+                    <td>API ID</td>
+                    <td>REDACTED_APIID</td>
+                </tr>
+                <tr>
+                    <td>타입</td>
+                    <td>REST API (EDGE)</td>
+                </tr>
+                <tr>
+                    <td>Stage</td>
+                    <td>prod</td>
+                </tr>
+                <tr>
+                    <td>최종 업데이트</td>
+                    <td>2026-02-09 06:05</td>
+                </tr>
+                <tr>
+                    <td>엔드포인트</td>
+                    <td>https://REDACTED_APIID.execute-api.ap-northeast-2.amazonaws.com/prod</td>
+                </tr>
+            </table>
+            
+            <h3>엔드포인트 목록 (17개)</h3>
+            
+            <h4>스캔 관련 (4개)</h4>
+            <table>
+                <tr>
+                    <th>경로</th>
+                    <th>메서드</th>
+                    <th>Lambda 함수</th>
+                    <th>설명</th>
+                </tr>
+                <tr>
+                    <td>/start-audit</td>
+                    <td>POST</td>
+                    <td>prowler-ondemand-start</td>
+                    <td>EC2 기반 스캔 시작</td>
+                </tr>
+                <tr>
+                    <td>/start-audit-fargate</td>
+                    <td>POST</td>
+                    <td>prowler-ondemand-start-fargate</td>
+                    <td>Fargate 기반 스캔 시작</td>
+                </tr>
+                <tr>
+                    <td>/check-status/{jobId}</td>
+                    <td>GET</td>
+                    <td>prowler-check-status</td>
+                    <td>스캔 진행 상태 조회</td>
+                </tr>
+                <tr>
+                    <td>/terminate-scan</td>
+                    <td>POST</td>
+                    <td>prowler-terminate-scan</td>
+                    <td>진행 중인 스캔 중단</td>
+                </tr>
+            </table>
+            
+            <h4>결과 관련 (4개)</h4>
+            <table>
+                <tr>
+                    <th>경로</th>
+                    <th>메서드</th>
+                    <th>Lambda 함수</th>
+                    <th>설명</th>
+                </tr>
+                <tr>
+                    <td>/get-results</td>
+                    <td>GET</td>
+                    <td>prowler-get-results</td>
+                    <td>전체 Job 목록 조회</td>
+                </tr>
+                <tr>
+                    <td>/get-results/{jobId}</td>
+                    <td>GET</td>
+                    <td>prowler-get-results</td>
+                    <td>특정 Job 결과 조회</td>
+                </tr>
+                <tr>
+                    <td>/my-jobs</td>
+                    <td>GET</td>
+                    <td>prowler-list-user-jobs</td>
+                    <td>내 Job 목록 조회</td>
+                </tr>
+                <tr>
+                    <td>/delete-job</td>
+                    <td>POST</td>
+                    <td>prowler-delete-job</td>
+                    <td>Job 삭제</td>
+                </tr>
+            </table>
+            
+            <h4>사용자 관리 (7개)</h4>
+            <table>
+                <tr>
+                    <th>경로</th>
+                    <th>메서드</th>
+                    <th>Lambda 함수</th>
+                    <th>설명</th>
+                </tr>
+                <tr>
+                    <td>/users</td>
+                    <td>GET</td>
+                    <td>prowler-user-management</td>
+                    <td>사용자 목록 조회</td>
+                </tr>
+                <tr>
+                    <td>/users</td>
+                    <td>POST</td>
+                    <td>prowler-user-management</td>
+                    <td>사용자 생성</td>
+                </tr>
+                <tr>
+                    <td>/users/{username}</td>
+                    <td>DELETE</td>
+                    <td>prowler-user-management</td>
+                    <td>사용자 삭제</td>
+                </tr>
+                <tr>
+                    <td>/users/{username}/status</td>
+                    <td>PUT</td>
+                    <td>prowler-user-management</td>
+                    <td>사용자 활성화/비활성화</td>
+                </tr>
+                <tr>
+                    <td>/users/{username}/reset-password</td>
+                    <td>POST</td>
+                    <td>prowler-user-management</td>
+                    <td>비밀번호 재설정 이메일 발송</td>
+                </tr>
+                <tr>
+                    <td>/users/{username}/set-password</td>
+                    <td>POST</td>
+                    <td>prowler-user-management</td>
+                    <td>비밀번호 직접 설정 (신규)</td>
+                </tr>
+                <tr>
+                    <td>/users/{username}/group</td>
+                    <td>POST</td>
+                    <td>prowler-user-management</td>
+                    <td>그룹 할당</td>
+                </tr>
+            </table>
+            
+            <h4>기타 (2개)</h4>
+            <table>
+                <tr>
+                    <th>경로</th>
+                    <th>메서드</th>
+                    <th>Lambda 함수</th>
+                    <th>설명</th>
+                </tr>
+                <tr>
+                    <td>/list-accounts</td>
+                    <td>GET</td>
+                    <td>prowler-list-accounts</td>
+                    <td>AWS Organizations 계정 목록</td>
+                </tr>
+                <tr>
+                    <td>모든 경로</td>
+                    <td>OPTIONS</td>
+                    <td>-</td>
+                    <td>CORS Preflight</td>
+                </tr>
+            </table>
+            
+            <h3>인증 및 권한</h3>
+            <div class="info-box">
+                <strong>Cognito Authorizer:</strong> 모든 엔드포인트는 Cognito User Pool을 통한 JWT 토큰 인증이 필요합니다.
+            </div>
+            
+            <table>
+                <tr>
+                    <th>그룹</th>
+                    <th>권한</th>
+                </tr>
+                <tr>
+                    <td>admin</td>
+                    <td>모든 엔드포인트 접근 가능 (사용자 관리 포함)</td>
+                </tr>
+                <tr>
+                    <td>users</td>
+                    <td>스캔 시작, 상태 조회, 본인 결과 조회만 가능</td>
+                </tr>
+            </table>
+        </section>
+        
+        <!-- IAM Roles 섹션 -->
+        <section id="iam">
+            <h2>🔐 IAM Roles</h2>
+            
+            <h3>Prowler 관련 Roles (9개)</h3>
+            
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>SAsystem-crossaccount-Role</h4>
+                    <p><strong>ARN:</strong> arn:aws:iam::REDACTED_ACCOUNT_ID:role/SAsystem-crossaccount-Role</p>
+                    <p><strong>최근 사용:</strong> 2026-02-09 08:13 ✅</p>
+                    <p><strong>Trust Policy:</strong></p>
+                    <ul>
+                        <li>prowler-ec2-task-role</li>
+                        <li>prowler-fargate-task-role</li>
+                        <li>prowler-ecs-task-role</li>
+                        <li>prowler-ecs-lambda-role</li>
+                        <li>resourcesearchOpsLambda</li>
+                        <li>기타 사용자 및 Role</li>
+                    </ul>
+                    <p><strong>권한:</strong></p>
+                    <ul>
+                        <li>Main Payer crossaccount Role assume 가능</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-ec2-task-role</h4>
+                    <p><strong>ARN:</strong> arn:aws:iam::REDACTED_ACCOUNT_ID:role/prowler-ec2-task-role</p>
+                    <p><strong>Trust Policy:</strong> ec2.amazonaws.com</p>
+                    <p><strong>권한:</strong></p>
+                    <ul>
+                        <li>SAsystem-crossaccount-Role assume</li>
+                        <li>S3 읽기/쓰기 (scr-results-saltware)</li>
+                        <li>EC2 자체 종료</li>
+                        <li>Secrets Manager 읽기 (Fallback용)</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-fargate-task-role</h4>
+                    <p><strong>ARN:</strong> arn:aws:iam::REDACTED_ACCOUNT_ID:role/prowler-fargate-task-role</p>
+                    <p><strong>Trust Policy:</strong> ecs-tasks.amazonaws.com</p>
+                    <p><strong>권한:</strong></p>
+                    <ul>
+                        <li>SAsystem-crossaccount-Role assume</li>
+                        <li>S3 읽기/쓰기 (scr-results-saltware)</li>
+                        <li>Secrets Manager 읽기 (Fallback용)</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-fargate-execution-role</h4>
+                    <p><strong>ARN:</strong> arn:aws:iam::REDACTED_ACCOUNT_ID:role/prowler-fargate-execution-role</p>
+                    <p><strong>Trust Policy:</strong> ecs-tasks.amazonaws.com</p>
+                    <p><strong>권한:</strong></p>
+                    <ul>
+                        <li>ECR 이미지 Pull</li>
+                        <li>CloudWatch Logs 쓰기</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-ecs-lambda-role</h4>
+                    <p><strong>ARN:</strong> arn:aws:iam::REDACTED_ACCOUNT_ID:role/prowler-ecs-lambda-role</p>
+                    <p><strong>Trust Policy:</strong> lambda.amazonaws.com</p>
+                    <p><strong>사용 Lambda:</strong></p>
+                    <ul>
+                        <li>prowler-ondemand-start</li>
+                        <li>prowler-ondemand-start-fargate</li>
+                        <li>prowler-check-status</li>
+                        <li>prowler-get-results</li>
+                        <li>prowler-list-accounts</li>
+                        <li>prowler-list-user-jobs</li>
+                        <li>prowler-terminate-scan</li>
+                    </ul>
+                    <p><strong>권한:</strong></p>
+                    <ul>
+                        <li>EC2 인스턴스 시작/종료</li>
+                        <li>ECS Task 실행</li>
+                        <li>S3 읽기/쓰기</li>
+                        <li>CloudWatch Logs 쓰기</li>
+                        <li>Organizations 읽기</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-result-parser-role</h4>
+                    <p><strong>ARN:</strong> arn:aws:iam::REDACTED_ACCOUNT_ID:role/prowler-result-parser-role</p>
+                    <p><strong>Trust Policy:</strong> lambda.amazonaws.com</p>
+                    <p><strong>사용 Lambda:</strong></p>
+                    <ul>
+                        <li>prowler-result-parser</li>
+                        <li>prowler-report-generator</li>
+                    </ul>
+                    <p><strong>권한:</strong></p>
+                    <ul>
+                        <li>S3 읽기/쓰기 (scr-results-saltware)</li>
+                        <li>Lambda 호출 (report-generator)</li>
+                        <li>CloudWatch Logs 쓰기</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-user-management-role</h4>
+                    <p><strong>ARN:</strong> arn:aws:iam::REDACTED_ACCOUNT_ID:role/prowler-user-management-role</p>
+                    <p><strong>Trust Policy:</strong> lambda.amazonaws.com</p>
+                    <p><strong>사용 Lambda:</strong> prowler-user-management</p>
+                    <p><strong>권한:</strong></p>
+                    <ul>
+                        <li>Cognito 사용자 관리 (CRUD)</li>
+                        <li>Cognito 그룹 관리</li>
+                        <li>CloudWatch Logs 쓰기</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-delete-job-role</h4>
+                    <p><strong>ARN:</strong> arn:aws:iam::REDACTED_ACCOUNT_ID:role/prowler-delete-job-role</p>
+                    <p><strong>Trust Policy:</strong> lambda.amazonaws.com</p>
+                    <p><strong>사용 Lambda:</strong> prowler-delete-job</p>
+                    <p><strong>권한:</strong></p>
+                    <ul>
+                        <li>S3 객체 삭제</li>
+                        <li>DynamoDB 삭제 (선택)</li>
+                        <li>CloudWatch Logs 쓰기</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>prowler-ecs-task-role</h4>
+                    <p><strong>ARN:</strong> arn:aws:iam::REDACTED_ACCOUNT_ID:role/prowler-ecs-task-role</p>
+                    <p><strong>Trust Policy:</strong> ecs-tasks.amazonaws.com</p>
+                    <p><strong>권한:</strong></p>
+                    <ul>
+                        <li>SAsystem-crossaccount-Role assume</li>
+                        <li>S3 읽기/쓰기</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 스토리지 섹션 -->
+        <section id="storage">
+            <h2>💾 스토리지 및 데이터</h2>
+            
+            <h3>S3 버킷 (4개)</h3>
+            
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>scr-results-saltware <span class="status-badge status-active">ACTIVE</span></h4>
+                    <p><strong>생성일:</strong> 2026-02-02</p>
+                    <p><strong>용도:</strong> Prowler 스캔 결과 저장</p>
+                    <p><strong>구조:</strong></p>
+                    <div class="code-block">
+jobs/
+├── {jobId}/
+│   ├── status.json
+│   ├── prowler-output-{jobId}.ocsf.json (124MB)
+│   ├── prowler-output-{jobId}.html
+│   ├── prowler-summary-{jobId}.json (4.7MB)
+│   └── prowler-report-{jobId}.html (171KB)
+                    </div>
+                    <p><strong>CORS 설정:</strong></p>
+                    <ul>
+                        <li>Origin: https://scr.salt-test.com</li>
+                        <li>Methods: GET, HEAD</li>
+                        <li>MaxAge: 3600초</li>
+                    </ul>
+                    <p><strong>이벤트 알림:</strong></p>
+                    <ul>
+                        <li>Prefix: jobs/</li>
+                        <li>Suffix: .ocsf.json</li>
+                        <li>Lambda: prowler-result-parser</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>scr.salt-test.com <span class="status-badge status-active">ACTIVE</span></h4>
+                    <p><strong>생성일:</strong> 2026-01-18</p>
+                    <p><strong>용도:</strong> 웹 UI 호스팅</p>
+                    <p><strong>웹사이트 설정:</strong></p>
+                    <ul>
+                        <li>Index: index.html</li>
+                        <li>Error: error.html</li>
+                    </ul>
+                    <p><strong>파일 구조:</strong></p>
+                    <div class="code-block">
+/
+├── index.html (메인 페이지)
+├── admin.html (관리자 페이지)
+├── login.html (로그인 페이지)
+├── error.html (에러 페이지)
+├── css/
+│   └── style.css
+└── js/
+    ├── main.js
+    ├── admin.js
+    └── auth.js
+                    </div>
+                </div>
+                
+                <div class="component-card">
+                    <h4>aws-v2-reports</h4>
+                    <p><strong>생성일:</strong> 2026-01-16</p>
+                    <p><strong>용도:</strong> 추가 리포트 저장</p>
+                </div>
+                
+                <div class="component-card">
+                    <h4>inputpagesourcemeta</h4>
+                    <p><strong>생성일:</strong> 2025-07-16</p>
+                    <p><strong>용도:</strong> 메타데이터 저장</p>
+                </div>
+            </div>
+            
+            <h3>ECR 리포지토리 (3개)</h3>
+            
+            <table>
+                <tr>
+                    <th>리포지토리</th>
+                    <th>URI</th>
+                    <th>용도</th>
+                    <th>생성일</th>
+                </tr>
+                <tr>
+                    <td>prowler-fargate</td>
+                    <td>REDACTED_ACCOUNT_ID.dkr.ecr.ap-northeast-2.amazonaws.com/prowler-fargate:latest</td>
+                    <td>Prowler Fargate 이미지</td>
+                    <td>2026-01-28</td>
+                </tr>
+                <tr>
+                    <td>sa-automation-frontend</td>
+                    <td>REDACTED_ACCOUNT_ID.dkr.ecr.ap-northeast-2.amazonaws.com/sa-automation-frontend</td>
+                    <td>SA 자동화 프론트엔드</td>
+                    <td>2025-11-04</td>
+                </tr>
+                <tr>
+                    <td>sa-automation-backend</td>
+                    <td>REDACTED_ACCOUNT_ID.dkr.ecr.ap-northeast-2.amazonaws.com/sa-automation-backend</td>
+                    <td>SA 자동화 백엔드</td>
+                    <td>2025-11-04</td>
+                </tr>
+            </table>
+            
+            <h3>Secrets Manager (2개)</h3>
+            
+            <table>
+                <tr>
+                    <th>시크릿 이름</th>
+                    <th>설명</th>
+                    <th>최근 접근</th>
+                </tr>
+                <tr>
+                    <td>REDACTED_SECRET_NAME</td>
+                    <td>Main Payer User 자격증명 (Fallback용)</td>
+                    <td>2026-02-09 ✅</td>
+                </tr>
+                <tr>
+                    <td>rds!db-e7dde4ea-...</td>
+                    <td>RDS 데이터베이스 자격증명</td>
+                    <td>2026-02-08</td>
+                </tr>
+            </table>
+            
+            <h3>데이터 크기 및 보관</h3>
+            
+            <table>
+                <tr>
+                    <th>파일 유형</th>
+                    <th>크기</th>
+                    <th>보관 기간</th>
+                    <th>설명</th>
+                </tr>
+                <tr>
+                    <td>status.json</td>
+                    <td>~1KB</td>
+                    <td>영구</td>
+                    <td>스캔 진행 상태</td>
+                </tr>
+                <tr>
+                    <td>OCSF JSON</td>
+                    <td>124MB</td>
+                    <td>30일 (권장)</td>
+                    <td>원본 스캔 결과</td>
+                </tr>
+                <tr>
+                    <td>Summary JSON</td>
+                    <td>4.7MB</td>
+                    <td>90일 (권장)</td>
+                    <td>파싱된 요약 데이터</td>
+                </tr>
+                <tr>
+                    <td>HTML Report</td>
+                    <td>171KB</td>
+                    <td>1년 (권장)</td>
+                    <td>최종 보고서</td>
+                </tr>
+                <tr>
+                    <td>Prowler HTML</td>
+                    <td>~500KB</td>
+                    <td>30일 (선택)</td>
+                    <td>Prowler 기본 보고서</td>
+                </tr>
+            </table>
+        </section>
+        
+        <!-- 컴퓨팅 섹션 -->
+        <section id="compute">
+            <h2>⚙️ 컴퓨팅 리소스</h2>
+            
+            <h3>ECS 클러스터 (2개)</h3>
+            
+            <table>
+                <tr>
+                    <th>클러스터</th>
+                    <th>ARN</th>
+                    <th>용도</th>
+                </tr>
+                <tr>
+                    <td>prowler-fargate-cluster</td>
+                    <td>arn:aws:ecs:ap-northeast-2:REDACTED_ACCOUNT_ID:cluster/prowler-fargate-cluster</td>
+                    <td>Prowler Fargate 실행</td>
+                </tr>
+                <tr>
+                    <td>sa-automation-cluster</td>
+                    <td>arn:aws:ecs:ap-northeast-2:REDACTED_ACCOUNT_ID:cluster/sa-automation-cluster</td>
+                    <td>SA 자동화 시스템</td>
+                </tr>
+            </table>
+            
+            <h3>ECS Task Definition</h3>
+            
+            <div class="component-card">
+                <h4>prowler-fargate-task:1 <span class="status-badge status-active">ACTIVE</span></h4>
+                <p><strong>ARN:</strong> arn:aws:ecs:ap-northeast-2:REDACTED_ACCOUNT_ID:task-definition/prowler-fargate-task:1</p>
+                <p><strong>등록일:</strong> 2026-01-28 03:56</p>
+                <p><strong>호환성:</strong> FARGATE, EC2, MANAGED_INSTANCES</p>
+                
+                <h4>리소스 할당</h4>
+                <table>
+                    <tr>
+                        <th>항목</th>
+                        <th>값</th>
+                    </tr>
+                    <tr>
+                        <td>CPU</td>
+                        <td>2048 (2 vCPU)</td>
+                    </tr>
+                    <tr>
+                        <td>Memory</td>
+                        <td>4096 MB (4 GB)</td>
+                    </tr>
+                    <tr>
+                        <td>Network Mode</td>
+                        <td>awsvpc</td>
+                    </tr>
+                </table>
+                
+                <h4>컨테이너 설정</h4>
+                <table>
+                    <tr>
+                        <th>항목</th>
+                        <th>값</th>
+                    </tr>
+                    <tr>
+                        <td>이름</td>
+                        <td>prowler-container</td>
+                    </tr>
+                    <tr>
+                        <td>이미지</td>
+                        <td>REDACTED_ACCOUNT_ID.dkr.ecr.ap-northeast-2.amazonaws.com/prowler-fargate:latest</td>
+                    </tr>
+                    <tr>
+                        <td>Task Role</td>
+                        <td>prowler-fargate-task-role</td>
+                    </tr>
+                    <tr>
+                        <td>Execution Role</td>
+                        <td>prowler-fargate-execution-role</td>
+                    </tr>
+                    <tr>
+                        <td>로그</td>
+                        <td>/ecs/prowler-fargate (CloudWatch Logs)</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <h3>EC2 실행 방식</h3>
+            
+            <div class="info-box">
+                <strong>EC2 모드:</strong> Lambda가 동적으로 EC2 인스턴스를 시작하며, User Data로 Prowler 실행 스크립트를 전달합니다.
+            </div>
+            
+            <table>
+                <tr>
+                    <th>항목</th>
+                    <th>값</th>
+                </tr>
+                <tr>
+                    <td>인스턴스 타입</td>
+                    <td>t3.large (2 vCPU, 8 GB)</td>
+                </tr>
+                <tr>
+                    <td>AMI</td>
+                    <td>Amazon Linux 2 (Prowler 사전 설치)</td>
+                </tr>
+                <tr>
+                    <td>IAM Role</td>
+                    <td>prowler-ec2-task-role</td>
+                </tr>
+                <tr>
+                    <td>자동 종료</td>
+                    <td>스캔 완료/실패 시 자동 종료</td>
+                </tr>
+                <tr>
+                    <td>실행 시간</td>
+                    <td>약 18-20분</td>
+                </tr>
+            </table>
+            
+            <h3>Fargate vs EC2 비교</h3>
+            
+            <table>
+                <tr>
+                    <th>항목</th>
+                    <th>Fargate</th>
+                    <th>EC2</th>
+                </tr>
+                <tr>
+                    <td>시작 시간</td>
+                    <td>~1분</td>
+                    <td>~30초</td>
+                </tr>
+                <tr>
+                    <td>실행 시간</td>
+                    <td>20-25분</td>
+                    <td>18-20분</td>
+                </tr>
+                <tr>
+                    <td>비용</td>
+                    <td>~$0.15</td>
+                    <td>~$0.10</td>
+                </tr>
+                <tr>
+                    <td>관리</td>
+                    <td>완전 관리형</td>
+                    <td>AMI 관리 필요</td>
+                </tr>
+                <tr>
+                    <td>확장성</td>
+                    <td>높음</td>
+                    <td>중간</td>
+                </tr>
+                <tr>
+                    <td>권장 사용</td>
+                    <td>프로덕션</td>
+                    <td>개발/테스트</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- 보안 섹션 -->
+        <section id="security">
+            <h2>🔒 보안 및 인증</h2>
+            
+            <h3>Cognito User Pool</h3>
+            
+            <div class="component-card">
+                <h4>prowler-web-users-test <span class="status-badge status-active">ACTIVE</span></h4>
+                <p><strong>Pool ID:</strong> ap-northeast-2_REDACTED</p>
+                <p><strong>생성일:</strong> 2026-01-06</p>
+                <p><strong>최종 수정:</strong> 2026-01-15</p>
+                
+                <h4>그룹 구성</h4>
+                <table>
+                    <tr>
+                        <th>그룹</th>
+                        <th>권한</th>
+                        <th>설명</th>
+                    </tr>
+                    <tr>
+                        <td>admin</td>
+                        <td>전체 관리</td>
+                        <td>사용자 관리, 모든 Job 조회, 스캔 실행</td>
+                    </tr>
+                    <tr>
+                        <td>users</td>
+                        <td>제한적</td>
+                        <td>스캔 실행, 본인 Job 조회만 가능</td>
+                    </tr>
+                </table>
+                
+                <h4>인증 흐름</h4>
+                <ol>
+                    <li>사용자가 login.html에서 이메일/비밀번호 입력</li>
+                    <li>Cognito User Pool 인증</li>
+                    <li>JWT 토큰 발급 (ID Token, Access Token, Refresh Token)</li>
+                    <li>웹 UI가 토큰을 localStorage에 저장</li>
+                    <li>API 호출 시 Authorization 헤더에 ID Token 포함</li>
+                    <li>API Gateway가 Cognito Authorizer로 토큰 검증</li>
+                    <li>Lambda 함수가 토큰에서 username 및 그룹 추출</li>
+                </ol>
+            </div>
+            
+            <h3>3단계 역할 체이닝 상세</h3>
+            
+            <h4>Step 1: SAsystem 계정 내부</h4>
+            <div class="code-block">
+# Task Role에서 SAsystem-crossaccount-Role로 전환
+aws sts assume-role \
+  --role-arn arn:aws:iam::REDACTED_ACCOUNT_ID:role/SAsystem-crossaccount-Role \
+  --role-session-name prowler-session-{jobId}
+            </div>
+            
+            <div class="info-box">
+                <strong>Trust Policy:</strong> prowler-ec2-task-role, prowler-fargate-task-role 등이 assume 가능
+            </div>
+            
+            <h4>Step 2: Main Payer 계정으로</h4>
+            <div class="code-block">
+# SAsystem-crossaccount-Role에서 Main Payer crossaccount Role로 전환
+aws sts assume-role \
+  --role-arn arn:aws:iam::REDACTED_ACCOUNT_ID:role/crossaccount \
+  --role-session-name prowler-session-{jobId} \
+  --external-id REDACTED_EXTERNAL_ID
+            </div>
+            
+            <div class="warning-box">
+                <strong>⚠️ ExternalId 필수:</strong> REDACTED_EXTERNAL_ID
+            </div>
+            
+            <h4>Step 3: 고객 계정으로</h4>
+            <div class="code-block">
+# Main Payer crossaccount Role에서 고객 계정 SaltwareCrossAccount Role로 전환
+aws sts assume-role \
+  --role-arn arn:aws:iam::{CUSTOMER_ACCOUNT}:role/SaltwareCrossAccount \
+  --role-session-name prowler-session-{jobId} \
+  --external-id REDACTED_EXTERNAL_ID
+            </div>
+            
+            <h3>Fallback 메커니즘</h3>
+            
+            <div class="flow-diagram">
+                <div class="flow-step" data-step="Fallback">
+                    <h4>User 기반 접근</h4>
+                    <p><strong>조건:</strong> Role 기반 체이닝 실패 시</p>
+                    <p><strong>처리:</strong></p>
+                    <ol>
+                        <li>Secrets Manager에서 REDACTED_SECRET_NAME 시크릿 읽기</li>
+                        <li>Main Payer User 자격증명 획득</li>
+                        <li>User 자격증명으로 고객 계정 SaltwareCrossAccount Role assume</li>
+                    </ol>
+                    <p><strong>시크릿 구조:</strong></p>
+                    <div class="code-block">
+{
+  "/access-key/crossaccount": "AKIA...",
+  "/secret-key/crossaccount": "..."
+}
+                    </div>
+                </div>
+            </div>
+            
+            <h3>보안 모범 사례</h3>
+            
+            <table>
+                <tr>
+                    <th>항목</th>
+                    <th>구현 상태</th>
+                    <th>설명</th>
+                </tr>
+                <tr>
+                    <td>ExternalId 사용</td>
+                    <td>✅ 구현됨</td>
+                    <td>모든 크로스 계정 assume-role에 ExternalId 적용</td>
+                </tr>
+                <tr>
+                    <td>최소 권한 원칙</td>
+                    <td>✅ 구현됨</td>
+                    <td>각 Role은 필요한 최소 권한만 부여</td>
+                </tr>
+                <tr>
+                    <td>세션 이름 추적</td>
+                    <td>✅ 구현됨</td>
+                    <td>Job ID를 세션 이름에 포함하여 추적 가능</td>
+                </tr>
+                <tr>
+                    <td>자격증명 암호화</td>
+                    <td>✅ 구현됨</td>
+                    <td>Secrets Manager KMS 암호화</td>
+                </tr>
+                <tr>
+                    <td>JWT 토큰 검증</td>
+                    <td>✅ 구현됨</td>
+                    <td>API Gateway Cognito Authorizer</td>
+                </tr>
+                <tr>
+                    <td>HTTPS 통신</td>
+                    <td>✅ 구현됨</td>
+                    <td>모든 API 및 웹 UI HTTPS 사용</td>
+                </tr>
+                <tr>
+                    <td>로그 모니터링</td>
+                    <td>✅ 구현됨</td>
+                    <td>CloudWatch Logs로 모든 활동 기록</td>
+                </tr>
+            </table>
+            
+            <h3>고객 계정 설정 요구사항</h3>
+            
+            <div class="info-box">
+                <strong>고객 계정에 필요한 설정:</strong> SaltwareCrossAccount Role 생성 및 Trust Policy 설정
+            </div>
+            
+            <h4>Trust Policy 예시</h4>
+            <div class="code-block">
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": {
+      "AWS": [
+        "arn:aws:iam::REDACTED_ACCOUNT_ID:role/crossaccount",
+        "arn:aws:iam::REDACTED_ACCOUNT_ID:user/crossaccount"
+      ]
+    },
+    "Action": "sts:AssumeRole",
+    "Condition": {
+      "StringEquals": {
+        "sts:ExternalId": "REDACTED_EXTERNAL_ID"
+      }
+    }
+  }]
+}
+            </div>
+            
+            <h4>필요한 권한</h4>
+            <ul>
+                <li>AWS Managed Policy: SecurityAudit</li>
+                <li>AWS Managed Policy: ViewOnlyAccess</li>
+            </ul>
+        </section>
+        
+        <!-- 모니터링 섹션 -->
+        <section id="monitoring">
+            <h2>📊 모니터링 및 로깅</h2>
+            
+            <h3>CloudWatch Logs</h3>
+            
+            <table>
+                <tr>
+                    <th>로그 그룹</th>
+                    <th>소스</th>
+                    <th>보관 기간</th>
+                </tr>
+                <tr>
+                    <td>/aws/lambda/prowler-ondemand-start</td>
+                    <td>Lambda</td>
+                    <td>기본 (무제한)</td>
+                </tr>
+                <tr>
+                    <td>/aws/lambda/prowler-ondemand-start-fargate</td>
+                    <td>Lambda</td>
+                    <td>기본 (무제한)</td>
+                </tr>
+                <tr>
+                    <td>/aws/lambda/prowler-check-status</td>
+                    <td>Lambda</td>
+                    <td>기본 (무제한)</td>
+                </tr>
+                <tr>
+                    <td>/aws/lambda/prowler-result-parser</td>
+                    <td>Lambda</td>
+                    <td>기본 (무제한)</td>
+                </tr>
+                <tr>
+                    <td>/aws/lambda/prowler-report-generator</td>
+                    <td>Lambda</td>
+                    <td>기본 (무제한)</td>
+                </tr>
+                <tr>
+                    <td>/aws/lambda/prowler-terminate-scan</td>
+                    <td>Lambda</td>
+                    <td>기본 (무제한)</td>
+                </tr>
+                <tr>
+                    <td>/aws/lambda/prowler-delete-job</td>
+                    <td>Lambda</td>
+                    <td>기본 (무제한)</td>
+                </tr>
+                <tr>
+                    <td>/aws/lambda/prowler-list-accounts</td>
+                    <td>Lambda</td>
+                    <td>기본 (무제한)</td>
+                </tr>
+                <tr>
+                    <td>/aws/lambda/prowler-get-results</td>
+                    <td>Lambda</td>
+                    <td>기본 (무제한)</td>
+                </tr>
+                <tr>
+                    <td>/aws/lambda/prowler-user-management</td>
+                    <td>Lambda</td>
+                    <td>기본 (무제한)</td>
+                </tr>
+                <tr>
+                    <td>/aws/lambda/prowler-list-user-jobs</td>
+                    <td>Lambda</td>
+                    <td>기본 (무제한)</td>
+                </tr>
+                <tr>
+                    <td>/ecs/prowler-fargate</td>
+                    <td>ECS Fargate</td>
+                    <td>기본 (무제한)</td>
+                </tr>
+            </table>
+            
+            <h3>주요 모니터링 지표</h3>
+            
+            <h4>Lambda 함수</h4>
+            <ul>
+                <li>Invocations (호출 횟수)</li>
+                <li>Duration (실행 시간)</li>
+                <li>Errors (에러 발생)</li>
+                <li>Throttles (제한 발생)</li>
+                <li>Concurrent Executions (동시 실행)</li>
+            </ul>
+            
+            <h4>API Gateway</h4>
+            <ul>
+                <li>Count (API 호출 횟수)</li>
+                <li>4XXError (클라이언트 에러)</li>
+                <li>5XXError (서버 에러)</li>
+                <li>Latency (응답 시간)</li>
+            </ul>
+            
+            <h4>ECS Fargate</h4>
+            <ul>
+                <li>CPUUtilization (CPU 사용률)</li>
+                <li>MemoryUtilization (메모리 사용률)</li>
+                <li>Task 실행 시간</li>
+                <li>Task 실패 횟수</li>
+            </ul>
+            
+            <h3>알림 설정 (권장)</h3>
+            
+            <table>
+                <tr>
+                    <th>알림 유형</th>
+                    <th>조건</th>
+                    <th>액션</th>
+                </tr>
+                <tr>
+                    <td>Lambda 에러</td>
+                    <td>Errors > 5 (5분)</td>
+                    <td>SNS 알림</td>
+                </tr>
+                <tr>
+                    <td>API Gateway 5XX</td>
+                    <td>5XXError > 10 (5분)</td>
+                    <td>SNS 알림</td>
+                </tr>
+                <tr>
+                    <td>Fargate Task 실패</td>
+                    <td>Task 종료 코드 ≠ 0</td>
+                    <td>SNS 알림</td>
+                </tr>
+                <tr>
+                    <td>S3 용량 초과</td>
+                    <td>BucketSizeBytes > 100GB</td>
+                    <td>SNS 알림</td>
+                </tr>
+            </table>
+            
+            <h3>문제 해결 가이드</h3>
+            
+            <h4>스캔이 STARTING 상태에서 멈춤</h4>
+            <ol>
+                <li>CloudWatch Logs에서 Lambda 로그 확인</li>
+                <li>EC2/Fargate 시작 실패 여부 확인</li>
+                <li>IAM Role 권한 확인</li>
+            </ol>
+            
+            <h4>역할 체이닝 실패</h4>
+            <ol>
+                <li>SAsystem-crossaccount-Role Trust Policy 확인</li>
+                <li>Main Payer crossaccount Role Trust Policy 확인</li>
+                <li>ExternalId 일치 여부 확인 (REDACTED_EXTERNAL_ID)</li>
+                <li>고객 계정 SaltwareCrossAccount Role 존재 확인</li>
+            </ol>
+            
+            <h4>보고서가 생성되지 않음</h4>
+            <ol>
+                <li>OCSF JSON 파일 존재 확인 (S3)</li>
+                <li>prowler-result-parser 로그 확인</li>
+                <li>prowler-report-generator 로그 확인</li>
+                <li>Summary JSON 파일 존재 확인</li>
+            </ol>
+            
+            <h4>다운로드 링크가 작동하지 않음</h4>
+            <ol>
+                <li>브라우저 팝업 차단 확인</li>
+                <li>S3 CORS 설정 확인</li>
+                <li>Pre-signed URL 만료 확인 (1시간)</li>
+                <li>파일 존재 여부 확인 (S3)</li>
+            </ol>
+        </section>
+
+        <!-- 배포 상태 및 변경 이력 섹션 -->
+        <section id="deployment">
+            <h2>🚀 배포 상태 및 변경 이력</h2>
+            
+            <h3>현재 배포 상태</h3>
+            
+            <div class="success-box">
+                <strong>✅ 전체 시스템 정상 작동 중</strong><br>
+                모든 컴포넌트가 최신 버전으로 배포되어 있으며, 문서와 일치합니다.
+            </div>
+            
+            <table>
+                <tr>
+                    <th>컴포넌트</th>
+                    <th>상태</th>
+                    <th>최종 업데이트</th>
+                    <th>버전/리비전</th>
+                </tr>
+                <tr>
+                    <td>Lambda Functions (11개)</td>
+                    <td><span class="status-badge status-active">ACTIVE</span></td>
+                    <td>2026-02-09</td>
+                    <td>최신</td>
+                </tr>
+                <tr>
+                    <td>API Gateway</td>
+                    <td><span class="status-badge status-active">ACTIVE</span></td>
+                    <td>2026-02-09</td>
+                    <td>prod</td>
+                </tr>
+                <tr>
+                    <td>ECS Task Definition</td>
+                    <td><span class="status-badge status-active">ACTIVE</span></td>
+                    <td>2026-01-28</td>
+                    <td>prowler-fargate-task:1</td>
+                </tr>
+                <tr>
+                    <td>IAM Roles (9개)</td>
+                    <td><span class="status-badge status-active">ACTIVE</span></td>
+                    <td>2026-02-09 (사용)</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td>S3 Buckets (4개)</td>
+                    <td><span class="status-badge status-active">ACTIVE</span></td>
+                    <td>-</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td>Cognito User Pool</td>
+                    <td><span class="status-badge status-active">ACTIVE</span></td>
+                    <td>2026-01-15</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td>ECR Repositories (3개)</td>
+                    <td><span class="status-badge status-active">ACTIVE</span></td>
+                    <td>2026-01-28</td>
+                    <td>latest</td>
+                </tr>
+            </table>
+            
+            <h3>최근 변경 이력</h3>
+            
+            <h4>2026-02-09: 사용자 관리 시스템 개선</h4>
+            <ul>
+                <li>✅ 비밀번호 직접 설정 기능 추가 (prowler-user-management)</li>
+                <li>✅ 검색/필터 기능 추가 (admin.html, admin.js)</li>
+                <li>✅ JWT 토큰에서 username 자동 추출 (prowler-ondemand-start, prowler-ondemand-start-fargate)</li>
+                <li>✅ unknown Job 표시 문제 해결 (prowler-list-user-jobs)</li>
+                <li>✅ 드롭다운 메뉴로 UI 개선 (admin.html)</li>
+                <li>✅ 네비게이션 바 개선 (style.css)</li>
+            </ul>
+            
+            <h4>2026-02-05: 결과 파싱 및 보고서 생성 개선</h4>
+            <ul>
+                <li>✅ prowler-result-parser 업데이트 (한글 메타데이터 통합)</li>
+                <li>✅ prowler-report-generator 업데이트 (시각화 개선)</li>
+            </ul>
+            
+            <h4>2026-02-02: S3 및 Lambda 설정 개선</h4>
+            <ul>
+                <li>✅ S3 CORS 설정 업데이트</li>
+                <li>✅ prowler-check-status 업데이트</li>
+                <li>✅ prowler-get-results 업데이트</li>
+            </ul>
+            
+            <h4>2026-01-29: Job 삭제 기능 추가</h4>
+            <ul>
+                <li>✅ prowler-delete-job Lambda 함수 추가</li>
+                <li>✅ API Gateway 엔드포인트 추가 (/delete-job)</li>
+            </ul>
+            
+            <h4>2026-01-28: Fargate 지원 추가</h4>
+            <ul>
+                <li>✅ ECS Fargate 클러스터 생성</li>
+                <li>✅ prowler-fargate-task Task Definition 생성</li>
+                <li>✅ ECR 리포지토리 생성 (prowler-fargate)</li>
+                <li>✅ prowler-ondemand-start-fargate Lambda 함수 추가</li>
+                <li>✅ prowler-fargate-task-role, prowler-fargate-execution-role 생성</li>
+            </ul>
+            
+            <h4>2026-01-27: 스캔 중단 기능 추가</h4>
+            <ul>
+                <li>✅ prowler-terminate-scan Lambda 함수 추가</li>
+                <li>✅ API Gateway 엔드포인트 추가 (/terminate-scan)</li>
+            </ul>
+            
+            <h4>2026-01-15: 사용자 관리 기능 추가</h4>
+            <ul>
+                <li>✅ Cognito User Pool 생성 (prowler-web-users-test)</li>
+                <li>✅ prowler-user-management Lambda 함수 추가</li>
+                <li>✅ admin.html 페이지 추가</li>
+                <li>✅ API Gateway 사용자 관리 엔드포인트 추가</li>
+            </ul>
+            
+            <h3>확인 필요 항목</h3>
+            
+            <div class="warning-box">
+                <strong>⚠️ 다음 항목들은 추가 확인이 필요합니다:</strong>
+                <ul>
+                    <li>prowler-report-generator의 S3 트리거 설정 (명시적 트리거 없음, parser가 직접 호출하는 것으로 추정)</li>
+                    <li>S3 CORS 설정 불일치 (문서: PUT/POST/DELETE 허용, 실제: GET/HEAD만 허용)</li>
+                    <li>EC2 모드용 AMI 및 Launch Template 확인</li>
+                </ul>
+            </div>
+            
+            <h3>향후 개선 사항 (권장)</h3>
+            
+            <table>
+                <tr>
+                    <th>항목</th>
+                    <th>우선순위</th>
+                    <th>설명</th>
+                </tr>
+                <tr>
+                    <td>CloudWatch 알림 설정</td>
+                    <td>높음</td>
+                    <td>Lambda 에러, API 5XX 에러 등에 대한 SNS 알림</td>
+                </tr>
+                <tr>
+                    <td>S3 Lifecycle 정책</td>
+                    <td>중간</td>
+                    <td>OCSF JSON 30일 후 삭제, Summary JSON 90일 후 Glacier 이동</td>
+                </tr>
+                <tr>
+                    <td>CloudWatch Logs 보관 기간</td>
+                    <td>중간</td>
+                    <td>로그 그룹별 보관 기간 설정 (예: 30일, 90일)</td>
+                </tr>
+                <tr>
+                    <td>DynamoDB 통합</td>
+                    <td>낮음</td>
+                    <td>Job 메타데이터를 DynamoDB에 저장하여 빠른 조회</td>
+                </tr>
+                <tr>
+                    <td>CloudFront 배포</td>
+                    <td>낮음</td>
+                    <td>웹 UI 성능 개선 및 HTTPS 인증서</td>
+                </tr>
+                <tr>
+                    <td>Multi-Region 지원</td>
+                    <td>낮음</td>
+                    <td>다른 리전에서도 스캔 실행 가능</td>
+                </tr>
+            </table>
+        </section>
+        
+        <!-- 비용 분석 섹션 -->
+        <section id="cost">
+            <h2>💰 비용 분석</h2>
+            
+            <h3>점검당 비용 (서울 리전 기준)</h3>
+            
+            <h4>EC2 모드</h4>
+            <table>
+                <tr>
+                    <th>항목</th>
+                    <th>사양</th>
+                    <th>시간</th>
+                    <th>비용</th>
+                </tr>
+                <tr>
+                    <td>EC2 (t3.large)</td>
+                    <td>2 vCPU, 8GB</td>
+                    <td>20분 (0.33시간)</td>
+                    <td>$0.0133</td>
+                </tr>
+                <tr>
+                    <td>Lambda (11개 함수)</td>
+                    <td>평균 256MB</td>
+                    <td>총 ~10초</td>
+                    <td>$0.0002</td>
+                </tr>
+                <tr>
+                    <td>S3 (저장)</td>
+                    <td>~130MB</td>
+                    <td>-</td>
+                    <td>$0.0032</td>
+                </tr>
+                <tr>
+                    <td>S3 (요청)</td>
+                    <td>~20 PUT, 10 GET</td>
+                    <td>-</td>
+                    <td>$0.0001</td>
+                </tr>
+                <tr>
+                    <td>API Gateway</td>
+                    <td>~10 요청</td>
+                    <td>-</td>
+                    <td>$0.00004</td>
+                </tr>
+                <tr>
+                    <td><strong>총 비용</strong></td>
+                    <td colspan="2"></td>
+                    <td><strong>$0.017 (약 22원)</strong></td>
+                </tr>
+            </table>
+            
+            <h4>Fargate 모드</h4>
+            <table>
+                <tr>
+                    <th>항목</th>
+                    <th>사양</th>
+                    <th>시간</th>
+                    <th>비용</th>
+                </tr>
+                <tr>
+                    <td>Fargate (2 vCPU, 4GB)</td>
+                    <td>2 vCPU, 4GB</td>
+                    <td>25분 (0.42시간)</td>
+                    <td>$0.0210</td>
+                </tr>
+                <tr>
+                    <td>Lambda (11개 함수)</td>
+                    <td>평균 256MB</td>
+                    <td>총 ~10초</td>
+                    <td>$0.0002</td>
+                </tr>
+                <tr>
+                    <td>S3 (저장)</td>
+                    <td>~130MB</td>
+                    <td>-</td>
+                    <td>$0.0032</td>
+                </tr>
+                <tr>
+                    <td>S3 (요청)</td>
+                    <td>~20 PUT, 10 GET</td>
+                    <td>-</td>
+                    <td>$0.0001</td>
+                </tr>
+                <tr>
+                    <td>API Gateway</td>
+                    <td>~10 요청</td>
+                    <td>-</td>
+                    <td>$0.00004</td>
+                </tr>
+                <tr>
+                    <td><strong>총 비용</strong></td>
+                    <td colspan="2"></td>
+                    <td><strong>$0.025 (약 32원)</strong></td>
+                </tr>
+            </table>
+            
+            <h3>월간 비용 예상 (100회 스캔 기준)</h3>
+            
+            <table>
+                <tr>
+                    <th>항목</th>
+                    <th>EC2 모드</th>
+                    <th>Fargate 모드</th>
+                </tr>
+                <tr>
+                    <td>스캔 비용 (100회)</td>
+                    <td>$1.70</td>
+                    <td>$2.50</td>
+                </tr>
+                <tr>
+                    <td>S3 저장 (월간)</td>
+                    <td>$0.30</td>
+                    <td>$0.30</td>
+                </tr>
+                <tr>
+                    <td>CloudWatch Logs</td>
+                    <td>$0.50</td>
+                    <td>$0.50</td>
+                </tr>
+                <tr>
+                    <td>Cognito (MAU)</td>
+                    <td>무료 (50 MAU)</td>
+                    <td>무료 (50 MAU)</td>
+                </tr>
+                <tr>
+                    <td>ECR 저장</td>
+                    <td>-</td>
+                    <td>$0.10</td>
+                </tr>
+                <tr>
+                    <td><strong>월간 총 비용</strong></td>
+                    <td><strong>$2.50</strong></td>
+                    <td><strong>$3.40</strong></td>
+                </tr>
+            </table>
+            
+            <h3>비용 최적화 팁</h3>
+            
+            <ul>
+                <li><strong>S3 Lifecycle 정책:</strong> 오래된 OCSF JSON 파일 자동 삭제 또는 Glacier 이동</li>
+                <li><strong>CloudWatch Logs 보관 기간:</strong> 로그 그룹별 보관 기간 설정 (30일, 90일)</li>
+                <li><strong>Lambda 메모리 최적화:</strong> 실제 사용량에 맞게 메모리 조정</li>
+                <li><strong>EC2 Spot 인스턴스:</strong> 개발/테스트 환경에서 Spot 인스턴스 사용 (최대 90% 절감)</li>
+                <li><strong>Fargate Spot:</strong> Fargate Spot 사용 (최대 70% 절감)</li>
+            </ul>
+        </section>
+        
+        <!-- 부록 섹션 -->
+        <section id="appendix">
+            <h2>📚 부록</h2>
+            
+            <h3>관련 문서</h3>
+            
+            <table>
+                <tr>
+                    <th>문서</th>
+                    <th>경로</th>
+                    <th>설명</th>
+                </tr>
+                <tr>
+                    <td>README.md</td>
+                    <td>/home/ec2-user/prowler-automation/README.md</td>
+                    <td>전체 시스템 개요</td>
+                </tr>
+                <tr>
+                    <td>ARCHITECTURE_DETAILED.md</td>
+                    <td>/home/ec2-user/prowler-automation/documentation/ARCHITECTURE_DETAILED.md</td>
+                    <td>상세 아키텍처 문서 (62KB)</td>
+                </tr>
+                <tr>
+                    <td>DEPLOYMENT_STATUS.md</td>
+                    <td>/home/ec2-user/prowler-automation/DEPLOYMENT_STATUS.md</td>
+                    <td>배포 상태</td>
+                </tr>
+                <tr>
+                    <td>ROLE_CHAINING_GUIDE.md</td>
+                    <td>/home/ec2-user/prowler-automation/ROLE_CHAINING_GUIDE.md</td>
+                    <td>역할 체이닝 가이드</td>
+                </tr>
+                <tr>
+                    <td>QUICK_START.md</td>
+                    <td>/home/ec2-user/prowler-automation/QUICK_START.md</td>
+                    <td>빠른 시작 가이드</td>
+                </tr>
+                <tr>
+                    <td>CHANGELOG_20260209.md</td>
+                    <td>/home/ec2-user/prowler-automation/CHANGELOG_20260209.md</td>
+                    <td>최신 변경사항</td>
+                </tr>
+            </table>
+            
+            <h3>주요 URL 및 엔드포인트</h3>
+            
+            <table>
+                <tr>
+                    <th>서비스</th>
+                    <th>URL</th>
+                </tr>
+                <tr>
+                    <td>웹 UI</td>
+                    <td>https://scr.salt-test.com</td>
+                </tr>
+                <tr>
+                    <td>API Gateway</td>
+                    <td>https://REDACTED_APIID.execute-api.ap-northeast-2.amazonaws.com/prod</td>
+                </tr>
+                <tr>
+                    <td>S3 결과 버킷</td>
+                    <td>s3://scr-results-saltware</td>
+                </tr>
+                <tr>
+                    <td>ECR Prowler 이미지</td>
+                    <td>REDACTED_ACCOUNT_ID.dkr.ecr.ap-northeast-2.amazonaws.com/prowler-fargate:latest</td>
+                </tr>
+            </table>
+            
+            <h3>연락처 및 지원</h3>
+            
+            <div class="info-box">
+                <strong>문제 발생 시:</strong>
+                <ol>
+                    <li>CloudWatch Logs 확인</li>
+                    <li>이 문서의 "문제 해결 가이드" 섹션 참조</li>
+                    <li>ROLE_CHAINING_GUIDE.md 참조 (역할 체이닝 문제)</li>
+                    <li>AWS Support 케이스 생성</li>
+                </ol>
+            </div>
+            
+            <h3>용어 정의</h3>
+            
+            <table>
+                <tr>
+                    <th>용어</th>
+                    <th>설명</th>
+                </tr>
+                <tr>
+                    <td>Job ID</td>
+                    <td>스캔 작업의 고유 식별자 (형식: YYYYMMDD-username-accountId-random)</td>
+                </tr>
+                <tr>
+                    <td>OCSF JSON</td>
+                    <td>Open Cybersecurity Schema Framework JSON 형식의 Prowler 원본 결과</td>
+                </tr>
+                <tr>
+                    <td>Summary JSON</td>
+                    <td>OCSF JSON을 파싱하여 점검 항목별로 요약한 JSON</td>
+                </tr>
+                <tr>
+                    <td>역할 체이닝</td>
+                    <td>여러 AWS 계정을 거쳐 최종 대상 계정에 접근하는 방식</td>
+                </tr>
+                <tr>
+                    <td>ExternalId</td>
+                    <td>크로스 계정 assume-role 시 보안을 위해 사용하는 추가 인증 값</td>
+                </tr>
+                <tr>
+                    <td>KISA ISMS-P</td>
+                    <td>한국인터넷진흥원 정보보호 및 개인정보보호 관리체계 인증</td>
+                </tr>
+            </table>
+        </section>
+        
+        <footer style="background: #2c3e50; color: white; padding: 30px; text-align: center; margin-top: 50px; border-radius: 0 0 10px 10px;">
+            <p><strong>Prowler 보안 점검 자동화 시스템</strong></p>
+            <p>현재 AWS 구성 문서 v1.0</p>
+            <p>생성일: 2026-02-10 00:59 UTC</p>
+            <p>AWS 계정: REDACTED_ACCOUNT_ID (SAsystem) | 리전: ap-northeast-2 (서울)</p>
+            <p style="margin-top: 20px; font-size: 0.9em; opacity: 0.8;">
+                이 문서는 실제 AWS 계정 구성을 기반으로 자동 생성되었습니다.
+            </p>
+        </footer>
+    </div>
+</body>
+</html>

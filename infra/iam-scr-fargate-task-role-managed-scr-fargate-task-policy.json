@@ -1,0 +1,38 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": [
+                "s3:PutObject",
+                "s3:GetObject",
+                "s3:DeleteObject",
+                "s3:ListBucket"
+            ],
+            "Resource": [
+                "arn:aws:s3:::scr-results-saltware",
+                "arn:aws:s3:::scr-results-saltware/*"
+            ]
+        },
+        {
+            "Effect": "Allow",
+            "Action": [
+                "secretsmanager:GetSecretValue"
+            ],
+            "Resource": "arn:aws:secretsmanager:ap-northeast-2:REDACTED_ACCOUNT_ID:secret:REDACTED_SECRET_NAME-*"
+        },
+        {
+            "Effect": "Allow",
+            "Action": [
+                "kms:Decrypt",
+                "kms:DescribeKey"
+            ],
+            "Resource": "arn:aws:kms:ap-northeast-2:REDACTED_ACCOUNT_ID:key/c93dffb2-0cd3-464d-ac0d-8123cf790884"
+        },
+        {
+            "Effect": "Allow",
+            "Action": "dynamodb:UpdateItem",
+            "Resource": "arn:aws:dynamodb:ap-northeast-2:REDACTED_ACCOUNT_ID:table/scr-job-metadata"
+        }
+    ]
+}

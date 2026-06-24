@@ -1,0 +1,44 @@
+{
+    "Configuration": {
+        "FunctionName": "scr-result-parser",
+        "FunctionArn": "arn:aws:lambda:ap-northeast-2:REDACTED_ACCOUNT_ID:function:scr-result-parser",
+        "Runtime": "python3.12",
+        "Role": "arn:aws:iam::REDACTED_ACCOUNT_ID:role/scr-result-parser-role",
+        "Handler": "lambda_function.lambda_handler",
+        "CodeSize": 310691,
+        "Description": "SCR OCSF JSON 결과를 파싱하여 점검 항목별 요약 JSON 생성. 리소스별 결과를 점검 항목 중심으로 재구성하여 보고서 생성 준비.",
+        "Timeout": 300,
+        "MemorySize": 1024,
+        "LastModified": "2026-03-13T04:30:31.000+0000",
+        "CodeSha256": "GThkBeKG0J/IWs81UwYLUnE+JRJWk1KtkFwSR+g8nJI=",
+        "Version": "$LATEST",
+        "TracingConfig": {
+            "Mode": "PassThrough"
+        },
+        "RevisionId": "253e0610-ef2d-4988-ab02-72383ea94649",
+        "State": "Active",
+        "LastUpdateStatus": "Successful",
+        "PackageType": "Zip",
+        "Architectures": [
+            "x86_64"
+        ],
+        "EphemeralStorage": {
+            "Size": 512
+        },
+        "SnapStart": {
+            "ApplyOn": "None",
+            "OptimizationStatus": "Off"
+        },
+        "RuntimeVersionConfig": {
+            "RuntimeVersionArn": "arn:aws:lambda:ap-northeast-2::runtime:27990c3d0965bea97240f3380b8d623b692705303bbde4c31fb02fa7daa05453"
+        },
+        "LoggingConfig": {
+            "LogFormat": "Text",
+            "LogGroup": "/aws/lambda/scr-result-parser"
+        }
+    },
+    "Code": {
+        "RepositoryType": "S3",
+        "Location": "https://awslambda-ap-ne-2-tasks.s3.ap-northeast-2.amazonaws.com/snapshots/REDACTED_ACCOUNT_ID/scr-result-parser-9f4ed44d-6514-45e6-a874-5d6f6a298b80?versionId=G5Xod5VWnzPjsRMpvMimfmB5FE.Sv5Ps&X-Amz-Security-Token=IQoJb3JpZ2luX2VjELX%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaDmFwLW5vcnRoZWFzdC0yIkcwRQIhAK7Zynxj01Wv%2F1K8nNq0skI73Ckf6O2TqrTqqFCJlIzJAiBI4tMqIfyzNl%2FLNXburwAwtGnUYUmYVdNN3WvpDPOjnyqLAgh%2FEAMaDDI1MTkzMTg5MzYxNiIMNYL5ccPI7mvZzcNJKugBw24m4CkgXk3GuyP57OpikM8rRt%2BxeOLFaYHOEAUTOK%2FBKIxcIQOn7nfSqbqsx90q7XH2WQx8hT0AjDH7UuHVQHe3rJvJO7aQUZQPWSsAUtNarUzEI%2FnWq%2BKBMkqqlP5sc85OCwQ%2Bq%2FGM1BbB5OvMhZirLTr4Ao4suKBuHkQGAFhKODQQ%2FQLPnaF2hEQUnyBFktrQ%2B2jLxtR%2BpdO2QkjwHGxPlKFsNQ3QCQ403MRynOetyjSXgnlPyH1itm30YFA%2BBmhKuVAq1GSw5tFBHpGsqKQp7veKtZaGdfRDdwxRcl4HgpnJcUPrWjDH3czNBjqNAfjGBXu4qZsIQA0hClSOpqc2RL96LkuUmj7ITBPDvCEnMVAwtdtzKUoh6aL8X2%2B1lj4m%2BIDkZTc%2FT7Vd24By8dVFK9%2FvGMFKUPOik2VBJc6bHMb0AflQrnVeP8yT8YrSXooVM%2F9FzEtOqZ8cSWj2oRK%2Fg96IXetf9XYmycX1JRhdQxGoiKaKfYqMb1B7SA%3D%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20260313T075239Z&X-Amz-SignedHeaders=host&X-Amz-Expires=600&X-Amz-Credential=REDACTED_AWS_ACCESS_KEY%2F20260313%2Fap-northeast-2%2Fs3%2Faws4_request&X-Amz-Signature=2dbd0f7a116cbc38426cdbbec675145185fc1c0c65af4eea64267cf079d18aac"
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "items": [
+        {
+            "id": "8izcc4",
+            "name": "scr-cognito-authorizer",
+            "type": "COGNITO_USER_POOLS",
+            "providerARNs": [
+                "arn:aws:cognito-idp:ap-northeast-2:REDACTED_ACCOUNT_ID:userpool/ap-northeast-2_REDACTED"
+            ],
+            "authType": "cognito_user_pools",
+            "identitySource": "method.request.header.Authorization"
+        }
+    ]
+}

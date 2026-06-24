@@ -1,0 +1,25 @@
+{
+    "CORSRules": [
+        {
+            "AllowedHeaders": [
+                "*"
+            ],
+            "AllowedMethods": [
+                "GET",
+                "HEAD"
+            ],
+            "AllowedOrigins": [
+                "https://REDACTED.cloudfront.net",
+                "https://scr.fitcloud.co.kr",
+                "http://localhost:*"
+            ],
+            "ExposeHeaders": [
+                "ETag",
+                "Content-Length",
+                "Content-Type",
+                "Content-Disposition"
+            ],
+            "MaxAgeSeconds": 3600
+        }
+    ]
+}

@@ -1,0 +1,40 @@
+{
+    "Configuration": {
+        "FunctionName": "scr-user-management",
+        "FunctionArn": "arn:aws:lambda:ap-northeast-2:REDACTED_ACCOUNT_ID:function:scr-user-management",
+        "Runtime": "python3.12",
+        "Role": "arn:aws:iam::REDACTED_ACCOUNT_ID:role/scr-user-management-role",
+        "Handler": "prowler-user-management.lambda_handler",
+        "CodeSize": 2435,
+        "Description": "\uc0ac\uc6a9\uc790 \uad00\ub9ac - Cognito \uc0ac\uc6a9\uc790 CRUD \uae30\ub2a5",
+        "Timeout": 30,
+        "MemorySize": 256,
+        "LastModified": "2026-03-18T23:08:07.000+0000",
+        "CodeSha256": "XT3wr6SQeeJkuk10ApqGG38rhyxSS2IgEfgv1JejhF8=",
+        "Version": "$LATEST",
+        "TracingConfig": {
+            "Mode": "PassThrough"
+        },
+        "RevisionId": "bf331a9a-9093-4782-bd66-a4ca444a70b2",
+        "State": "Active",
+        "LastUpdateStatus": "Successful",
+        "PackageType": "Zip",
+        "Architectures": [
+            "x86_64"
+        ],
+        "EphemeralStorage": {
+            "Size": 512
+        },
+        "SnapStart": {
+            "ApplyOn": "None",
+            "OptimizationStatus": "Off"
+        },
+        "RuntimeVersionConfig": {
+            "RuntimeVersionArn": "arn:aws:lambda:ap-northeast-2::runtime:27990c3d0965bea97240f3380b8d623b692705303bbde4c31fb02fa7daa05453"
+        },
+        "LoggingConfig": {
+            "LogFormat": "Text",
+            "LogGroup": "/aws/lambda/scr-user-management"
+        }
+    }
+}

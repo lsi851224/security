@@ -1,0 +1,40 @@
+{
+    "Configuration": {
+        "FunctionName": "scr-report-generator",
+        "FunctionArn": "arn:aws:lambda:ap-northeast-2:REDACTED_ACCOUNT_ID:function:scr-report-generator",
+        "Runtime": "python3.12",
+        "Role": "arn:aws:iam::REDACTED_ACCOUNT_ID:role/scr-result-parser-role",
+        "Handler": "lambda_function.lambda_handler",
+        "CodeSize": 643267,
+        "Description": "SCR \uc694\uc57d JSON\uc744 \uc77d\uc5b4 HTML \ubcf4\uace0\uc11c \uc0dd\uc131. \uc810\uac80 \ud56d\ubaa9\ubcc4 \uc0c1\uc138 \uacb0\uacfc\uc640 \ubd80\uc801\ud569 \ub9ac\uc18c\uc2a4 \ubaa9\ub85d\uc744 \ud3ec\ud568\ud55c \ubcf4\uace0\uc11c \uc790\ub3d9 \uc0dd\uc131.",
+        "Timeout": 180,
+        "MemorySize": 512,
+        "LastModified": "2026-03-18T23:37:24.000+0000",
+        "CodeSha256": "yZ767Yt8N42/pK+HZ9NEgmXATjDQXJ0Ya71Ivbd24JA=",
+        "Version": "$LATEST",
+        "TracingConfig": {
+            "Mode": "PassThrough"
+        },
+        "RevisionId": "605ad907-1db2-4ab8-b741-74a76c128c66",
+        "State": "Active",
+        "LastUpdateStatus": "Successful",
+        "PackageType": "Zip",
+        "Architectures": [
+            "x86_64"
+        ],
+        "EphemeralStorage": {
+            "Size": 512
+        },
+        "SnapStart": {
+            "ApplyOn": "None",
+            "OptimizationStatus": "Off"
+        },
+        "RuntimeVersionConfig": {
+            "RuntimeVersionArn": "arn:aws:lambda:ap-northeast-2::runtime:27990c3d0965bea97240f3380b8d623b692705303bbde4c31fb02fa7daa05453"
+        },
+        "LoggingConfig": {
+            "LogFormat": "Text",
+            "LogGroup": "/aws/lambda/scr-report-generator"
+        }
+    }
+}

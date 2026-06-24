@@ -1,0 +1,14 @@
+{
+    "item": [
+        {
+            "deploymentId": "6n1e51",
+            "stageName": "prod",
+            "cacheClusterEnabled": false,
+            "cacheClusterStatus": "NOT_AVAILABLE",
+            "methodSettings": {},
+            "tracingEnabled": false,
+            "createdDate": "2026-03-09T01:39:15+00:00",
+            "lastUpdatedDate": "2026-04-02T07:23:51+00:00"
+        }
+    ]
+}

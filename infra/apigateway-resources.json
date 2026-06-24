@@ -1,0 +1,108 @@
+[
+    {
+        "path": "/get-results",
+        "methods": {
+            "GET": {},
+            "OPTIONS": {}
+        }
+    },
+    {
+        "path": "/manage-users/{username}/set-password",
+        "methods": {
+            "OPTIONS": {},
+            "POST": {}
+        }
+    },
+    {
+        "path": "/check-status",
+        "methods": {
+            "GET": {},
+            "OPTIONS": {}
+        }
+    },
+    {
+        "path": "/get-results/{jobId}",
+        "methods": {
+            "GET": {},
+            "OPTIONS": {}
+        }
+    },
+    {
+        "path": "/check-status/{jobId}",
+        "methods": {
+            "GET": {},
+            "OPTIONS": {}
+        }
+    },
+    {
+        "path": "/start-audit",
+        "methods": {
+            "OPTIONS": {},
+            "POST": {}
+        }
+    },
+    {
+        "path": "/manage-users/{username}",
+        "methods": {
+            "DELETE": {},
+            "OPTIONS": {},
+            "POST": {},
+            "PUT": {}
+        }
+    },
+    {
+        "path": "/start-audit-fargate",
+        "methods": {
+            "OPTIONS": {},
+            "POST": {}
+        }
+    },
+    {
+        "path": "/",
+        "methods": null
+    },
+    {
+        "path": "/terminate-scan",
+        "methods": {
+            "OPTIONS": {},
+            "POST": {}
+        }
+    },
+    {
+        "path": "/list-accounts",
+        "methods": {
+            "GET": {},
+            "OPTIONS": {}
+        }
+    },
+    {
+        "path": "/manage-users/{username}/reset-password",
+        "methods": {
+            "OPTIONS": {},
+            "POST": {}
+        }
+    },
+    {
+        "path": "/manage-users",
+        "methods": {
+            "GET": {},
+            "OPTIONS": {},
+            "POST": {}
+        }
+    },
+    {
+        "path": "/delete-job",
+        "methods": {
+            "DELETE": {},
+            "OPTIONS": {},
+            "POST": {}
+        }
+    },
+    {
+        "path": "/my-jobs",
+        "methods": {
+            "GET": {},
+            "OPTIONS": {}
+        }
+    }
+]

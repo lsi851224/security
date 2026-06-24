@@ -1,0 +1,20 @@
+{
+    "id": "REDACTED_APIID",
+    "name": "scr-api",
+    "description": "SCR Automation API",
+    "createdDate": "2026-03-09T01:15:29+00:00",
+    "apiKeySource": "HEADER",
+    "endpointConfiguration": {
+        "types": [
+            "REGIONAL"
+        ],
+        "ipAddressType": "ipv4"
+    },
+    "tags": {
+        "aws-apn-id": "pc:REDACTED_APN_ID"
+    },
+    "disableExecuteApiEndpoint": false,
+    "rootResourceId": "lq4hp2lc5e",
+    "securityPolicy": "TLS_1_0",
+    "apiStatus": "AVAILABLE"
+}

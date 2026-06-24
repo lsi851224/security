@@ -1,0 +1,17 @@
+{
+    "LambdaFunctionConfigurations": [
+        {
+            "Id": "scr-schedule-report-copy-trigger",
+            "LambdaFunctionArn": "arn:aws:lambda:ap-northeast-2:REDACTED_ACCOUNT_ID:function:scr-schedule-report-copy",
+            "Events": ["s3:ObjectCreated:*"],
+            "Filter": {
+                "Key": {
+                    "FilterRules": [
+                        {"Name": "Prefix", "Value": "jobs/"},
+                        {"Name": "Suffix", "Value": ".html"}
+                    ]
+                }
+            }
+        }
+    ]
+}

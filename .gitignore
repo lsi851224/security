@@ -1,0 +1,20 @@
+# 민감/불필요 파일 차단 (방어적)
+*.zip
+*.pyc
+__pycache__/
+node_modules/
+dist/
+build/
+*.so
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.ico
+*.pdf
+.env
+.env.*
+*.pem
+*.key
+credentials
+.DS_Store

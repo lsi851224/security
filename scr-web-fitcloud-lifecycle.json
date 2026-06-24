@@ -1,0 +1,15 @@
+{
+  "Rules": [
+    {
+      "ID": "expire-noncurrent-versions-7days",
+      "Status": "Enabled",
+      "Filter": {},
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 7
+      },
+      "AbortIncompleteMultipartUpload": {
+        "DaysAfterInitiation": 7
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+    "taskDefinition": {
+        "taskDefinitionArn": "arn:aws:ecs:ap-northeast-2:REDACTED_ACCOUNT_ID:task-definition/scr-fargate-task:1",
+        "containerDefinitions": [
+            {
+                "name": "scr-container",
+                "image": "REDACTED_ACCOUNT_ID.dkr.ecr.ap-northeast-2.amazonaws.com/prowler-fargate:latest",
+                "cpu": 0,
+                "portMappings": [],
+                "essential": true,
+                "environment": [],
+                "mountPoints": [],
+                "volumesFrom": [],
+                "logConfiguration": {
+                    "logDriver": "awslogs",
+                    "options": {
+                        "awslogs-group": "/ecs/scr-fargate",
+                        "awslogs-create-group": "true",
+                        "awslogs-region": "ap-northeast-2",
+                        "awslogs-stream-prefix": "scr"
+                    }
+                },
+                "systemControls": []
+            }
+        ],
+        "family": "scr-fargate-task",
+        "taskRoleArn": "arn:aws:iam::REDACTED_ACCOUNT_ID:role/scr-fargate-task-role",
+        "executionRoleArn": "arn:aws:iam::REDACTED_ACCOUNT_ID:role/scr-fargate-execution-role",
+        "networkMode": "awsvpc",
+        "revision": 1,
+        "volumes": [],
+        "status": "ACTIVE",
+        "requiresAttributes": [
+            {
+                "name": "com.amazonaws.ecs.capability.logging-driver.awslogs"
+            },
+            {
+                "name": "ecs.capability.execution-role-awslogs"
+            },
+            {
+                "name": "com.amazonaws.ecs.capability.ecr-auth"
+            },
+            {
+                "name": "com.amazonaws.ecs.capability.docker-remote-api.1.19"
+            },
+            {
+                "name": "com.amazonaws.ecs.capability.task-iam-role"
+            },
+            {
+                "name": "ecs.capability.execution-role-ecr-pull"
+            },
+            {
+                "name": "com.amazonaws.ecs.capability.docker-remote-api.1.18"
+            },
+            {
+                "name": "ecs.capability.task-eni"
+            },
+            {
+                "name": "com.amazonaws.ecs.capability.docker-remote-api.1.29"
+            }
+        ],
+        "placementConstraints": [],
+        "compatibilities": [
+            "EC2",
+            "MANAGED_INSTANCES",
+            "FARGATE"
+        ],
+        "requiresCompatibilities": [
+            "FARGATE"
+        ],
+        "cpu": "2048",
+        "memory": "4096",
+        "registeredAt": "2026-03-09T02:16:08.226000+00:00",
+        "registeredBy": "arn:aws:sts::REDACTED_ACCOUNT_ID:assumed-role/ec2-prowler-Role-test/i-053f455f68f982287"
+    },
+    "tags": []
+}

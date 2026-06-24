@@ -1,0 +1,44 @@
+{
+    "Configuration": {
+        "FunctionName": "scr-ondemand-start-fargate",
+        "FunctionArn": "arn:aws:lambda:ap-northeast-2:REDACTED_ACCOUNT_ID:function:scr-ondemand-start-fargate",
+        "Runtime": "python3.12",
+        "Role": "arn:aws:iam::REDACTED_ACCOUNT_ID:role/scr-ecs-lambda-role",
+        "Handler": "lambda_function.lambda_handler",
+        "CodeSize": 2793,
+        "Description": "Fargate 기반 SCR 실행 함수",
+        "Timeout": 60,
+        "MemorySize": 256,
+        "LastModified": "2026-03-09T05:42:13.000+0000",
+        "CodeSha256": "MEuBBeivOMAwUElAeYficqY3EB+boZEm8HlAsPosiG8=",
+        "Version": "$LATEST",
+        "TracingConfig": {
+            "Mode": "PassThrough"
+        },
+        "RevisionId": "2b08ca07-8c85-4669-9f02-7c4d28724352",
+        "State": "Active",
+        "LastUpdateStatus": "Successful",
+        "PackageType": "Zip",
+        "Architectures": [
+            "x86_64"
+        ],
+        "EphemeralStorage": {
+            "Size": 512
+        },
+        "SnapStart": {
+            "ApplyOn": "None",
+            "OptimizationStatus": "Off"
+        },
+        "RuntimeVersionConfig": {
+            "RuntimeVersionArn": "arn:aws:lambda:ap-northeast-2::runtime:27990c3d0965bea97240f3380b8d623b692705303bbde4c31fb02fa7daa05453"
+        },
+        "LoggingConfig": {
+            "LogFormat": "Text",
+            "LogGroup": "/aws/lambda/scr-ondemand-start-fargate"
+        }
+    },
+    "Code": {
+        "RepositoryType": "S3",
+        "Location": "https://awslambda-ap-ne-2-tasks.s3.ap-northeast-2.amazonaws.com/snapshots/REDACTED_ACCOUNT_ID/scr-ondemand-start-fargate-8ad81da1-1352-4281-842a-18a8b8fea515?versionId=bNpY_m69rS5qPUNfUpTvzHBmOEuFEfnP&X-Amz-Security-Token=IQoJb3JpZ2luX2VjELf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaDmFwLW5vcnRoZWFzdC0yIkYwRAIgQ66fdZONiB%2F4aaNdFuJu0DPlW8tor5VhAotNfQu3p%2F8CIB7BB143g4mb%2FZ85oLnHPYRRMa4E7uQ8H0BW%2BZVbelaPKpQCCID%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEQAxoMMjUxOTMxODkzNjE2IgxXUU164d509ZXY768q6AFI0R1XeelQXqAGE3JtJnTwP001hIadCU7Q9%2BvRx3GEe%2FTnHpx8QT7GfpTuBit8%2F4iu7Wy3Py2TQRSMpbUX%2FZgIQUdEfABapbj0vUMHP1IOOZW1g3XsTzs5tfwkIOK3MlkX8%2BoAhAjnv4fKK8BVShQp2wRqoeAs%2BqxLfxY4Zd1UiirFTCuESIDS5hk0%2F5ap0%2Fy8Tc4qWnHsuNbJL1fOy1mjKGq5wXJosj99Xr7ksRiq44PGVcq1pGoocsU1BOdHNNRpnfVDzr6l3J5zb6ytYcrGxLYu6x2r10nvrk%2FTAluqYeWOYP4Nwwg6MOeSzc0GOo4BAgpqAF5TZum9xGhXJ47Ilj3O3u3e5%2B5byRncBFuLjLZKPNsr82PVwC56V%2F2o%2BN%2BD2%2B1rVzrUmCryb0kgIfjIkF%2FQe7S5f9gjs4j1qrUWuOQAxGpqCEf0Sl4E4jcCMbYutjUBjpCFI0GqPowqhndyQ8fmnWCMpROhnySIWDDRuuJkAeXMrw6sUgkWb%2Bg1aA%3D%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20260313T075237Z&X-Amz-SignedHeaders=host&X-Amz-Expires=600&X-Amz-Credential=REDACTED_AWS_ACCESS_KEY%2F20260313%2Fap-northeast-2%2Fs3%2Faws4_request&X-Amz-Signature=9650e104b6f89cff3ca26b76fca3bc1bd27dbb9f9e2b6fb4403498ad91e3b581"
+    }
+}

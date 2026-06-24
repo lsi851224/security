@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스케줄 관리 - SCR Web</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        #modalAccountDropdown {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        #schedulesTableBody {
+            min-height: 800px;
+        }
+        .table-container {
+            min-height: 850px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">SCR 보안 점검</div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">점검 대시보드</span>
+                </a>
+                <a href="schedule.html" class="nav-link active">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-text">스케줄 관리</span>
+                </a>
+                <a href="admin.html" class="nav-link">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">사용자 관리</span>
+                </a>
+            </div>
+            <div class="nav-user">
+                <span id="username" class="username-display"></span>
+                <button onclick="logout()" class="logout-btn">로그아웃</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding-top: 30px;">
+        <div class="card" style="background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid #e0e0e0;">
+                <h2 style="margin: 0; color: #2c3e50; font-size: 18px;">📅 스케줄 관리</h2>
+                <button id="addScheduleBtn" class="btn btn-primary" style="padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">
+                    ➕ 스케줄 추가
+                </button>
+            </div>
+
+            <!-- 검색 및 필터 -->
+            <div class="filter-section">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 계정 ID 또는 고객사명 검색...">
+                </div>
+                <div class="filter-group">
+                    <select id="statusFilter">
+                        <option value="">전체 상태</option>
+                        <option value="enabled">활성</option>
+                        <option value="disabled">비활성</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card-body" style="padding: 0;">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>대상 계정</th>
+                                <th>고객사</th>
+                                <th>프레임워크</th>
+                                <th>실행 주기</th>
+                                <th>상태</th>
+                                <th>최근 실행</th>
+                                <th>최근 결과</th>
+                                <th>작업</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schedulesTableBody">
+                            <tr><td colspan="8" class="loading">스케줄 목록을 불러오는 중...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 스케줄 추가/수정 모달 -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content" style="max-width: 550px;">
+            <div class="modal-header">
+                <h3 id="modalTitle">스케줄 추가</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="scheduleForm">
+                    <div class="form-group">
+                        <label for="modalAccount">대상 계정 *</label>
+                        <div class="combobox-container">
+                            <input type="text" id="modalAccountCombobox" placeholder="계정 ID 또는 이름으로 검색..." class="combobox-input" autocomplete="off">
+                            <button type="button" class="combobox-toggle">▼</button>
+                        </div>
+                        <input type="hidden" id="modalAccountId" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modalCustomerName">고객사 명 *</label>
+                        <input type="text" id="modalCustomerName" placeholder="고객사 명을 입력하세요" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>프레임워크</label>
+                        <input type="text" value="Saltware SCR 프레임워크 (KISA ISMS-P 2023)" disabled style="background: #f0f0f0; color: #666;">
+                    </div>
+
+                    <div class="form-group">
+                        <label>실행 주기 *</label>
+                        <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: nowrap;">
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 8px 16px; border: 2px solid #e1e8ed; border-radius: 6px; white-space: nowrap;">
+                                <input type="radio" name="scheduleType" value="daily" checked> 매일
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 8px 16px; border: 2px solid #e1e8ed; border-radius: 6px; white-space: nowrap;">
+                                <input type="radio" name="scheduleType" value="weekly"> 매주
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 8px 16px; border: 2px solid #e1e8ed; border-radius: 6px; white-space: nowrap;">
+                                <input type="radio" name="scheduleType" value="monthly"> 매월
+                            </label>
+                        </div>
+
+                        <!-- 매주 선택 시 요일 -->
+                        <div id="weeklyOptions" style="display: none; margin-bottom: 10px;">
+                            <label style="font-size: 13px; color: #666; margin-bottom: 5px; display: block;">요일 선택</label>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; padding: 6px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                                    <input type="checkbox" name="weekDay" value="MON"> 월
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; padding: 6px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                                    <input type="checkbox" name="weekDay" value="TUE"> 화
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; padding: 6px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                                    <input type="checkbox" name="weekDay" value="WED"> 수
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; padding: 6px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                                    <input type="checkbox" name="weekDay" value="THU"> 목
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; padding: 6px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                                    <input type="checkbox" name="weekDay" value="FRI"> 금
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; padding: 6px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                                    <input type="checkbox" name="weekDay" value="SAT"> 토
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; padding: 6px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                                    <input type="checkbox" name="weekDay" value="SUN"> 일
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 매월 선택 시 일자 -->
+                        <div id="monthlyOptions" style="display: none; margin-bottom: 10px;">
+                            <label style="font-size: 13px; color: #666; margin-bottom: 5px; display: block;">실행 일자</label>
+                            <select id="monthDay" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                                <option value="1">1일</option>
+                                <option value="5">5일</option>
+                                <option value="10">10일</option>
+                                <option value="15">15일</option>
+                                <option value="20">20일</option>
+                                <option value="25">25일</option>
+                                <option value="28">28일</option>
+                            </select>
+                        </div>
+
+                        <!-- 실행 시간 -->
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <label style="font-size: 13px; color: #666; white-space: nowrap;">실행 시간 (KST)</label>
+                            <select id="scheduleHour" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                                <option value="0">00시</option>
+                                <option value="1">01시</option>
+                                <option value="2">02시</option>
+                                <option value="3">03시</option>
+                                <option value="4">04시</option>
+                                <option value="5">05시</option>
+                                <option value="6">06시</option>
+                                <option value="7">07시</option>
+                                <option value="8">08시</option>
+                                <option value="9" selected>09시</option>
+                                <option value="10">10시</option>
+                                <option value="11">11시</option>
+                                <option value="12">12시</option>
+                                <option value="13">13시</option>
+                                <option value="14">14시</option>
+                                <option value="15">15시</option>
+                                <option value="16">16시</option>
+                                <option value="17">17시</option>
+                                <option value="18">18시</option>
+                                <option value="19">19시</option>
+                                <option value="20">20시</option>
+                                <option value="21">21시</option>
+                                <option value="22">22시</option>
+                                <option value="23">23시</option>
+                            </select>
+                            <select id="scheduleMinute" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                                <option value="0">00분</option>
+                                <option value="1">01분</option>
+                                <option value="2">02분</option>
+                                <option value="3">03분</option>
+                                <option value="4">04분</option>
+                                <option value="5">05분</option>
+                                <option value="6">06분</option>
+                                <option value="7">07분</option>
+                                <option value="8">08분</option>
+                                <option value="9">09분</option>
+                                <option value="10">10분</option>
+                                <option value="11">11분</option>
+                                <option value="12">12분</option>
+                                <option value="13">13분</option>
+                                <option value="14">14분</option>
+                                <option value="15">15분</option>
+                                <option value="16">16분</option>
+                                <option value="17">17분</option>
+                                <option value="18">18분</option>
+                                <option value="19">19분</option>
+                                <option value="20">20분</option>
+                                <option value="21">21분</option>
+                                <option value="22">22분</option>
+                                <option value="23">23분</option>
+                                <option value="24">24분</option>
+                                <option value="25">25분</option>
+                                <option value="26">26분</option>
+                                <option value="27">27분</option>
+                                <option value="28">28분</option>
+                                <option value="29">29분</option>
+                                <option value="30">30분</option>
+                                <option value="31">31분</option>
+                                <option value="32">32분</option>
+                                <option value="33">33분</option>
+                                <option value="34">34분</option>
+                                <option value="35">35분</option>
+                                <option value="36">36분</option>
+                                <option value="37">37분</option>
+                                <option value="38">38분</option>
+                                <option value="39">39분</option>
+                                <option value="40">40분</option>
+                                <option value="41">41분</option>
+                                <option value="42">42분</option>
+                                <option value="43">43분</option>
+                                <option value="44">44분</option>
+                                <option value="45">45분</option>
+                                <option value="46">46분</option>
+                                <option value="47">47분</option>
+                                <option value="48">48분</option>
+                                <option value="49">49분</option>
+                                <option value="50">50분</option>
+                                <option value="51">51분</option>
+                                <option value="52">52분</option>
+                                <option value="53">53분</option>
+                                <option value="54">54분</option>
+                                <option value="55">55분</option>
+                                <option value="56">56분</option>
+                                <option value="57">57분</option>
+                                <option value="58">58분</option>
+                                <option value="59">59분</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 역할 설정 (접힌 상태) -->
+                    <div style="margin-top: 15px;">
+                        <div onclick="document.getElementById('roleSection').style.display = document.getElementById('roleSection').style.display === 'none' ? 'block' : 'none'; this.querySelector('span').textContent = document.getElementById('roleSection').style.display === 'none' ? '▶' : '▼';" style="cursor: pointer; font-size: 14px; color: #555; padding: 10px; background: #f8f9fa; border-radius: 6px;">
+                            ⚙️ 역할 설정 (선택사항) <span>▶</span>
+                        </div>
+                        <div id="roleSection" style="display: none; margin-top: 10px; padding: 15px; background: #fff8e1; border: 1px solid #ffc107; border-radius: 8px;">
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label for="modalRoleName" style="font-size: 13px;">Role 이름</label>
+                                <input type="text" id="modalRoleName" value="SaltwareCrossAccount">
+                                <small style="color: #888;">기본: SaltwareCrossAccount</small>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="modalExternalId" style="font-size: 13px;">External ID</label>
+                                <input type="text" id="modalExternalId" value="REDACTED_EXTERNAL_ID">
+                                <small style="color: #888;">기본: REDACTED_EXTERNAL_ID</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()" style="padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 6px; cursor: pointer;">취소</button>
+                        <button type="submit" class="btn btn-primary" style="padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 6px; cursor: pointer;">
+                            <span class="btn-text">저장</span>
+                            <span class="btn-loading" style="display: none;">처리 중...</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1000.0.min.js"></script>
+    <script src="https://unpkg.com/amazon-cognito-identity-js@6.3.12/dist/amazon-cognito-identity.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/schedule.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Saltware Prowler 외부 계정 스캔을 위한 Cross-Account Role 설정'
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label:
+          default: "Saltware Prowler 설정"
+        Parameters:
+          - MainPayerAccountId
+          - ExternalId
+    ParameterLabels:
+      MainPayerAccountId:
+        default: "Main Payer 계정 ID"
+      ExternalId:
+        default: "External ID (보안 인증)"
+
+Parameters:
+  MainPayerAccountId:
+    Type: String
+    Description: 'Saltware Main Payer 계정 ID (변경하지 마세요)'
+    Default: 'REDACTED_ACCOUNT_ID'
+    AllowedPattern: '[0-9]{12}'
+    ConstraintDescription: '12자리 AWS 계정 ID를 입력하세요'
+  
+  ExternalId:
+    Type: String
+    Description: 'External ID (변경하지 마세요)'
+    Default: 'REDACTED_EXTERNAL_ID'
+    NoEcho: true
+    MinLength: 2
+    MaxLength: 1224
+
+Resources:
+  SaltwareCrossAccountRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: SaltwareCrossAccount
+      Description: 'Saltware Prowler Security Scan Cross-Account Role'
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowSaltwareMainPayerAssume
+            Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${MainPayerAccountId}:role/crossaccount'
+            Action: 'sts:AssumeRole'
+            Condition:
+              StringEquals:
+                'sts:ExternalId': !Ref ExternalId
+      ManagedPolicyArns:
+        - 'arn:aws:iam::aws:policy/SecurityAudit'
+        - 'arn:aws:iam::aws:policy/job-function/ViewOnlyAccess'
+      Policies:
+        - PolicyName: ProwlerAdditionalPermissions
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ProwlerAdditionalReadPermissions
+                Effect: Allow
+                Action:
+                  - 'account:Get*'
+                  - 'account:List*'
+                  - 'ds:Describe*'
+                  - 'ds:List*'
+                  - 'ec2:GetEbsEncryptionByDefault'
+                  - 'ecr:Describe*'
+                  - 'support:Describe*'
+                  - 'tag:GetResources'
+                Resource: '*'
+      Tags:
+        - Key: Purpose
+          Value: Prowler-Security-Scan
+        - Key: ManagedBy
+          Value: Saltware
+        - Key: CreatedBy
+          Value: CloudFormation
+
+Outputs:
+  RoleArn:
+    Description: 'SaltwareCrossAccount Role ARN'
+    Value: !GetAtt SaltwareCrossAccountRole.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-RoleArn'
+  
+  RoleName:
+    Description: 'Role 이름'
+    Value: !Ref SaltwareCrossAccountRole
+  
+  AccountId:
+    Description: '현재 계정 ID'
+    Value: !Ref AWS::AccountId
+  
+  SetupComplete:
+    Description: '설정 완료 확인'
+    Value: '✅ 외부 계정 설정이 완료되었습니다. Prowler 웹 UI에서 이 계정 ID를 입력하여 스캔을 시작할 수 있습니다.'
+  
+  NextSteps:
+    Description: '다음 단계'
+    Value: 'Prowler 웹 UI에서 "외부 계정 직접 입력" 체크 후 이 계정 ID를 입력하세요'

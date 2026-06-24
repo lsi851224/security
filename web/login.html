@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCR(Security Compliance Review) 자동화 플랫폼 - 로그인</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>SCR 자동화 플랫폼</h1>
+                <p style="color:#2c3e50; font-size:13px; margin-bottom:5px;">(Security Compliance Review)</p>
+                <p>AWS 보안 규정 준수 자동화 시스템</p>
+            </div>
+            
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="username">사용자명</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">비밀번호</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <button type="submit" id="loginBtn" class="login-btn">
+                    <span class="btn-text">로그인</span>
+                    <span class="btn-loading" style="display: none;">로그인 중...</span>
+                </button>
+            </form>
+            
+            <form id="changePasswordForm" class="login-form" style="display: none;">
+                <div class="form-group">
+                    <label for="newPassword">새 비밀번호</label>
+                    <input type="password" id="newPassword" name="newPassword" required>
+                    <small>최소 8자, 대소문자, 숫자, 특수문자 포함</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword">비밀번호 확인</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required>
+                </div>
+                
+                <button type="submit" id="changePasswordBtn" class="login-btn">
+                    <span class="btn-text">비밀번호 변경</span>
+                    <span class="btn-loading" style="display: none;">변경 중...</span>
+                </button>
+            </form>
+            
+            <div id="errorMessage" class="error-message" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1.24.min.js"></script>
+    <script src="https://unpkg.com/amazon-cognito-identity-js@6.3.12/dist/amazon-cognito-identity.min.js"></script>
+    <script src="js/auth.js"></script>
+    
+    <script>
+        // 로그인 폼 처리
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // 로딩 상태
+            loginBtn.querySelector('.btn-text').style.display = 'none';
+            loginBtn.querySelector('.btn-loading').style.display = 'inline';
+            loginBtn.disabled = true;
+            errorMessage.style.display = 'none';
+            
+            try {
+                await authenticateUser(username, password);
+                // 로그인 성공 시 메인 페이지로 이동
+                window.location.href = 'index.html';
+            } catch (error) {
+                // 비밀번호 변경이 필요한 경우
+                if (error.code === 'NewPasswordRequired') {
+                    document.getElementById('loginForm').style.display = 'none';
+                    document.getElementById('changePasswordForm').style.display = 'block';
+                    document.querySelector('.login-header p').textContent = '새 비밀번호를 설정해주세요';
+                } else {
+                    // 오류 표시
+                    errorMessage.textContent = error.message || '로그인에 실패했습니다.';
+                    errorMessage.style.display = 'block';
+                }
+                
+                // 로딩 상태 해제
+                loginBtn.querySelector('.btn-text').style.display = 'inline';
+                loginBtn.querySelector('.btn-loading').style.display = 'none';
+                loginBtn.disabled = false;
+            }
+        });
+        
+        // 비밀번호 변경 폼 처리
+        document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const changePasswordBtn = document.getElementById('changePasswordBtn');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // 비밀번호 확인
+            if (newPassword !== confirmPassword) {
+                errorMessage.textContent = '비밀번호가 일치하지 않습니다.';
+                errorMessage.style.display = 'block';
+                return;
+            }
+            
+            // 로딩 상태
+            changePasswordBtn.querySelector('.btn-text').style.display = 'none';
+            changePasswordBtn.querySelector('.btn-loading').style.display = 'inline';
+            changePasswordBtn.disabled = true;
+            errorMessage.style.display = 'none';
+            
+            try {
+                await completeNewPassword(newPassword);
+                // 비밀번호 변경 성공 시 메인 페이지로 이동
+                window.location.href = 'index.html';
+            } catch (error) {
+                // 오류 표시
+                errorMessage.textContent = error.message || '비밀번호 변경에 실패했습니다.';
+                errorMessage.style.display = 'block';
+                
+                // 로딩 상태 해제
+                changePasswordBtn.querySelector('.btn-text').style.display = 'inline';
+                changePasswordBtn.querySelector('.btn-loading').style.display = 'none';
+                changePasswordBtn.disabled = false;
+            }
+        });
+        
+        // 페이지 로드 시 이미 로그인된 경우 메인 페이지로 이동
+        window.addEventListener('load', function() {
+            if (isAuthenticated()) {
+                window.location.href = 'index.html';
+            }
+        });
+    </script>
+</body>
+</html>

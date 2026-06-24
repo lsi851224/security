@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사용자 관리 - SCR Web</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">SCR 보안 점검</div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">점검 대시보드</span>
+                </a>
+                <a href="schedule.html" class="nav-link">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-text">스케줄 관리</span>
+                </a>
+                <a href="admin.html" class="nav-link active">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">사용자 관리</span>
+                </a>
+            </div>
+            <div class="nav-user">
+                <span id="username" class="username-display"></span>
+                <button onclick="logout()" class="logout-btn">로그아웃</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h2>사용자 관리</h2>
+                <button id="addUserBtn" class="btn btn-primary">
+                    <span class="btn-text">➕ 사용자 추가</span>
+                </button>
+            </div>
+            
+            <!-- 검색 및 필터 -->
+            <div class="filter-section">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 사용자명 또는 이메일 검색...">
+                </div>
+                <div class="filter-group">
+                    <select id="groupFilter">
+                        <option value="">전체 그룹</option>
+                        <option value="admin">관리자</option>
+                        <option value="user">일반 사용자</option>
+                    </select>
+                    <select id="statusFilter">
+                        <option value="">전체 상태</option>
+                        <option value="CONFIRMED">활성</option>
+                        <option value="FORCE_CHANGE_PASSWORD">비밀번호 변경 필요</option>
+                        <option value="RESET_REQUIRED">비밀번호 재설정 필요</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>사용자명</th>
+                                <th>이메일</th>
+                                <th>그룹</th>
+                                <th>상태</th>
+                                <th>최근 로그인</th>
+                                <th>작업</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td colspan="6" class="loading">사용자 목록을 불러오는 중...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 사용자 추가 모달 -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">사용자 추가</h3>
+                <span class="close" onclick="closeUserModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="userForm">
+                    <div class="form-group">
+                        <label for="modalUsername">사용자명 *</label>
+                        <input type="text" id="modalUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="modalEmail">이메일 *</label>
+                        <input type="email" id="modalEmail" required>
+                        <small>임시 비밀번호가 이메일로 전송됩니다</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="modalGroup">그룹 *</label>
+                        <select id="modalGroup" required>
+                            <option value="user">일반 사용자</option>
+                            <option value="admin">관리자</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeUserModal()">취소</button>
+                        <button type="submit" class="btn btn-primary">
+                            <span class="btn-text">저장</span>
+                            <span class="btn-loading" style="display: none;">처리 중...</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 비밀번호 설정 모달 -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>비밀번호 직접 설정</h3>
+                <span class="close" onclick="closePasswordModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="passwordForm">
+                    <input type="hidden" id="passwordUsername">
+                    <div class="form-group">
+                        <label for="newPassword">새 비밀번호 *</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="newPassword" required>
+                            <button type="button" class="toggle-password" onclick="togglePasswordVisibility('newPassword')">👁️</button>
+                        </div>
+                        <small>최소 8자, 대소문자, 숫자, 특수문자 포함</small>
+                        <div id="passwordStrength" class="password-strength"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">비밀번호 확인 *</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="confirmPassword" required>
+                            <button type="button" class="toggle-password" onclick="togglePasswordVisibility('confirmPassword')">👁️</button>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closePasswordModal()">취소</button>
+                        <button type="submit" class="btn btn-primary">
+                            <span class="btn-text">비밀번호 설정</span>
+                            <span class="btn-loading" style="display: none;">처리 중...</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1000.0.min.js"></script>
+    <script src="https://unpkg.com/amazon-cognito-identity-js@6.3.12/dist/amazon-cognito-identity.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

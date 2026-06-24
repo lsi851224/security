@@ -1,0 +1,44 @@
+{
+    "Configuration": {
+        "FunctionName": "scr-terminate-scan",
+        "FunctionArn": "arn:aws:lambda:ap-northeast-2:REDACTED_ACCOUNT_ID:function:scr-terminate-scan",
+        "Runtime": "python3.12",
+        "Role": "arn:aws:iam::REDACTED_ACCOUNT_ID:role/scr-ecs-lambda-role",
+        "Handler": "lambda_function.lambda_handler",
+        "CodeSize": 1999,
+        "Description": "진행 중인 SCR 스캔을 중단. Fargate Task를 종료하고 S3 status.json을 Terminated 상태로 업데이트. 스캔 소유자 또는 관리자만 중단 가능.",
+        "Timeout": 30,
+        "MemorySize": 256,
+        "LastModified": "2026-03-09T05:42:08.000+0000",
+        "CodeSha256": "ij+6p0bBY+4BvagkAJ7xGDTLindpYW8G3gOf2wAasp4=",
+        "Version": "$LATEST",
+        "TracingConfig": {
+            "Mode": "PassThrough"
+        },
+        "RevisionId": "6f7e6f5f-2fa8-40e0-9727-0ffdc16a5037",
+        "State": "Active",
+        "LastUpdateStatus": "Successful",
+        "PackageType": "Zip",
+        "Architectures": [
+            "x86_64"
+        ],
+        "EphemeralStorage": {
+            "Size": 512
+        },
+        "SnapStart": {
+            "ApplyOn": "None",
+            "OptimizationStatus": "Off"
+        },
+        "RuntimeVersionConfig": {
+            "RuntimeVersionArn": "arn:aws:lambda:ap-northeast-2::runtime:27990c3d0965bea97240f3380b8d623b692705303bbde4c31fb02fa7daa05453"
+        },
+        "LoggingConfig": {
+            "LogFormat": "Text",
+            "LogGroup": "/aws/lambda/scr-terminate-scan"
+        }
+    },
+    "Code": {
+        "RepositoryType": "S3",
+        "Location": "https://awslambda-ap-ne-2-tasks.s3.ap-northeast-2.amazonaws.com/snapshots/REDACTED_ACCOUNT_ID/scr-terminate-scan-e654c192-07fe-4270-86d0-ea451c37b3e0?versionId=RGdOA.Zib70Z4O105_37dr4r9nhYe1zA&X-Amz-Security-Token=IQoJb3JpZ2luX2VjELf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaDmFwLW5vcnRoZWFzdC0yIkcwRQIhALEv54xyhCALE2U1yWXfdr63LY6FsmOgxfSunUdGhEwgAiBcREePqhENqc3oR7JWOH2kFRLI%2BHZb4zbEEc%2BldA0mUSqUAgiA%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F8BEAMaDDI1MTkzMTg5MzYxNiIMrb6i%2BzwMBgS%2FD2iEKugBXK31TVcvLZqRPS4E3cXWb%2BQCnEa7xgVl7MViQwktLpWbURIX%2BQaihdbKwTiXl0G9OcWr5vBj9tuEa%2Fa2pKxvtzNMp6NQMQuv60pHxW%2F4bBXGYTxQL60nNyWG2NqWdw8pAh%2BCR2mkr97TehnDnOyWc394oYP2%2FRY7wIbCs2cNLEAzTvyyQSc35iQCd%2BHUUqvT%2BP%2FJ2KyqotwYKUJO0eH3ahv4VnOT4lbvR6gyDfJ03Fmj%2FFFkrRse2A3lVFEWMiIxYd5Kngpp8riOK2HcQ%2FUlZGEhvISz5SRTM5JZ9gvUjVmvi784KS%2BNHjDqk83NBjqNAfPA8S7A9MrnSWJo3osOAxy0fTSc77DjUhFpURWkNQL6xNR6Zb9aynqPYt7RzVySLm1UCXNPAZVLwsICaBxtDgJ%2FJGT%2F%2BVzbUQAzfkykdthBTiug35USwknjSbM83HaqpNRa6KtXTSxLi%2BgtE5sD%2BYjwekeYT9CNAj8mbu63C9SvXHSKji98Fly1w8xwgA%3D%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20260313T075240Z&X-Amz-SignedHeaders=host&X-Amz-Expires=600&X-Amz-Credential=REDACTED_AWS_ACCESS_KEY%2F20260313%2Fap-northeast-2%2Fs3%2Faws4_request&X-Amz-Signature=a24f869837c1dc33b7d24134cf68ad36b127e5addd4891f4f84706c807dc31fe"
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": [
+                "batch:SubmitJob",
+                "batch:DescribeJobs",
+                "batch:ListJobs",
+                "batch:CancelJob",
+                "batch:DescribeJobQueues",
+                "batch:DescribeJobDefinitions"
+            ],
+            "Resource": "*"
+        }
+    ]
+}

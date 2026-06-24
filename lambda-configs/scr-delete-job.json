@@ -1,0 +1,44 @@
+{
+    "Configuration": {
+        "FunctionName": "scr-delete-job",
+        "FunctionArn": "arn:aws:lambda:ap-northeast-2:REDACTED_ACCOUNT_ID:function:scr-delete-job",
+        "Runtime": "python3.12",
+        "Role": "arn:aws:iam::REDACTED_ACCOUNT_ID:role/scr-delete-job-role",
+        "Handler": "lambda_function.lambda_handler",
+        "CodeSize": 1149,
+        "Description": "작업 삭제 - DynamoDB 레코드 및 S3 디렉토리 삭제",
+        "Timeout": 300,
+        "MemorySize": 1024,
+        "LastModified": "2026-03-09T05:42:05.000+0000",
+        "CodeSha256": "pfsHzKI25GqO+M4UDFqZN+C11UbkUD3OSTuOlzoNMM0=",
+        "Version": "$LATEST",
+        "TracingConfig": {
+            "Mode": "PassThrough"
+        },
+        "RevisionId": "4e5328c5-e942-446a-b0a0-f8d27096d92a",
+        "State": "Active",
+        "LastUpdateStatus": "Successful",
+        "PackageType": "Zip",
+        "Architectures": [
+            "x86_64"
+        ],
+        "EphemeralStorage": {
+            "Size": 512
+        },
+        "SnapStart": {
+            "ApplyOn": "None",
+            "OptimizationStatus": "Off"
+        },
+        "RuntimeVersionConfig": {
+            "RuntimeVersionArn": "arn:aws:lambda:ap-northeast-2::runtime:27990c3d0965bea97240f3380b8d623b692705303bbde4c31fb02fa7daa05453"
+        },
+        "LoggingConfig": {
+            "LogFormat": "Text",
+            "LogGroup": "/aws/lambda/scr-delete-job"
+        }
+    },
+    "Code": {
+        "RepositoryType": "S3",
+        "Location": "https://awslambda-ap-ne-2-tasks.s3.ap-northeast-2.amazonaws.com/snapshots/REDACTED_ACCOUNT_ID/scr-delete-job-fa38078e-3428-46f0-a4b4-52a1f0049046?versionId=ZHQBaD0XIxC_6G61RJTB7yAZcEcSDbY6&X-Amz-Security-Token=IQoJb3JpZ2luX2VjELb%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaDmFwLW5vcnRoZWFzdC0yIkcwRQIhAPIkzlqkOq1PQKnsz1ABKhYSDCca8RPqRz%2B%2B4Ema79bfAiAj%2Bmog3UdwPKrdag640I5B6tu33UP4pROC3YupcRkffyqUAgiA%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F8BEAMaDDI1MTkzMTg5MzYxNiIMxQEYoofmXthUwSXYKugB1HAnGfoWMnb14%2BB8wHPvlg6fYk0u4%2B8fsLy0KhXK4tHe9ieYprJuOVEL9LO68ovvNMo4IromBE%2BvV0x5YMzT%2Fs6AmrEnuNP1tWpKS1LjSeubJxMbvcA9dG1q4x8lLBV4Wq69AfsFJ5Jl3oOQhPyRJBbZc2cojEtDJfH8aNc7iRnv%2FdZibM94m2YEfh541g480Dz2L7nD%2BTJvLJw1GEnNu2kxCEkfroPb7inVc5rOnbKNjOPRvvdlMg2%2Fzmnhp9xiOnkE%2Bk8UMNXJOK%2FRyL6YhFEnw9s%2Bfw3K0iYJ7xLy4HzI7KaB17VfqTCE%2BczNBjqNAR0fTlD0OaQrPJH2%2FnNpKZbzTxjptLku1GU9Mysfgn7%2Fe6X3AP%2BJsd3Z5W9KfmL%2FB1edk%2BBMyILcNPujvEfFtlkn8WoUXeuYbgNMSqaJ1EGSz2C%2FNNsiVLfkzQwjda6YXF5Z%2BUlX4iCLrStIg9gygJznA3h3l6KV%2Fk1X4tz3C5Wxb2zBu9j9wtMAuFke4w%3D%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20260313T075233Z&X-Amz-SignedHeaders=host&X-Amz-Expires=600&X-Amz-Credential=REDACTED_AWS_ACCESS_KEY%2F20260313%2Fap-northeast-2%2Fs3%2Faws4_request&X-Amz-Signature=2bdb57355d3d265b665f1822f87b1ef993ba6e5008ccd7ba1b51afd9bff1b7f6"
+    }
+}

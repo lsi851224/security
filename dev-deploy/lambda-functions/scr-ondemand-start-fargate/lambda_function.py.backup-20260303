@@ -1,0 +1,186 @@
+import json
+import boto3
+import uuid
+from datetime import datetime
+
+FRAMEWORK_CHECKS = {
+    'kisa_isms_p_2023_aws': 537,
+    'kisa_isms_p_2023_korean_aws': 537,
+    'kisa_isms_p_2023_korean_aws_custom': 537,  # 커스텀 심각도
+    'cis_2.0_aws': 200,
+    'cis_3.0_aws': 220,
+    'cis_4.0_aws': 240,
+    'cis_5.0_aws': 260,
+    'pci_4.0_aws': 150,
+    'pci_3.2.1_aws': 140,
+    'hipaa_aws': 180,
+    'iso27001_2022_aws': 250,
+    'iso27001_2013_aws': 240,
+    'nist_800_53_revision_5_aws': 300,
+    'nist_800_53_revision_4_aws': 280,
+    'nist_800_171_revision_2_aws': 200,
+    'nist_csf_2.0_aws': 180,
+    'nist_csf_1.1_aws': 170,
+    'soc2_aws': 160,
+    'gdpr_aws': 140,
+    'aws_foundational_security_best_practices_aws': 220,
+    'aws_well_architected_framework_security_pillar_aws': 190,
+}
+
+def lambda_handler(event, context):
+    """
+    ECS Fargate 기반 Prowler 실행 Lambda 함수
+    """
+    
+    try:
+        if 'body' in event:
+            body = json.loads(event['body']) if isinstance(event['body'], str) else event['body']
+        else:
+            body = event
+        
+        # JWT 토큰에서 username 추출
+        username = 'unknown'
+        
+        # 방법 1: Authorizer에서 추출 (Cognito Authorizer 사용 시)
+        if 'requestContext' in event and 'authorizer' in event['requestContext']:
+            claims = event['requestContext']['authorizer'].get('claims', {})
+            username = claims.get('cognito:username', 'unknown')
+        
+        # 방법 2: Authorization 헤더에서 직접 추출 (Authorizer 없을 때)
+        if username == 'unknown' and 'headers' in event:
+            auth_header = event['headers'].get('Authorization') or event['headers'].get('authorization')
+            if auth_header and auth_header.startswith('Bearer '):
+                try:
+                    import base64
+                    token = auth_header.split(' ')[1]
+                    # JWT 토큰의 payload 부분 디코딩 (간단한 파싱)
+                    payload = token.split('.')[1]
+                    # Base64 패딩 추가
+                    payload += '=' * (4 - len(payload) % 4)
+                    decoded = base64.b64decode(payload).decode('utf-8')
+                    import json as json_module
+                    claims = json_module.loads(decoded)
+                    username = claims.get('cognito:username', 'unknown')
+                except Exception as e:
+                    print(f"Failed to decode JWT token: {str(e)}")
+        
+        account_id = body.get('accountId', '')
+        customer_name = body.get('customerName', 'N/A')
+        framework = body.get('framework', 'kisa_isms_p_2023_korean_aws')
+        output_format = body.get('outputFormat', 'html json-ocsf')
+        
+        current_date = datetime.utcnow().strftime('%Y%m%d')
+        random_suffix = str(uuid.uuid4())[:8]
+        job_id = f"{current_date}-{username}-{account_id}-{random_suffix}"
+        
+        print(f"Starting Fargate Prowler job: {job_id}")
+        print(f"Customer: {customer_name}, Account: {account_id}, Framework: {framework}, Username: {username}")
+        
+        ecs_client = boto3.client('ecs')
+        s3_client = boto3.client('s3')
+        
+        total_checks = FRAMEWORK_CHECKS.get(framework, 500)
+        
+        # ECS Task 실행
+        response = ecs_client.run_task(
+            cluster='prowler-fargate-cluster',
+            taskDefinition='prowler-fargate-task',
+            launchType='FARGATE',
+            networkConfiguration={
+                'awsvpcConfiguration': {
+                    'subnets': ['subnet-REDACTED', 'subnet-REDACTED'],
+                    'securityGroups': ['sg-REDACTED'],
+                    'assignPublicIp': 'DISABLED'
+                }
+            },
+            overrides={
+                'containerOverrides': [{
+                    'name': 'prowler-container',
+                    'environment': [
+                        {'name': 'JOB_ID', 'value': job_id},
+                        {'name': 'ACCOUNT_ID', 'value': account_id},
+                        {'name': 'FRAMEWORK', 'value': framework},
+                        {'name': 'OUTPUT_FORMAT', 'value': output_format},
+                        {'name': 'TOTAL_CHECKS', 'value': str(total_checks)},
+                        {'name': 'S3_BUCKET', 'value': 'scr-results-saltware'}
+                    ]
+                }]
+            },
+            tags=[
+                {'key': 'JobId', 'value': job_id},
+                {'key': 'AccountId', 'value': account_id},
+                {'key': 'Username', 'value': username},
+                {'key': 'ExecutionType', 'value': 'FARGATE'}
+            ]
+        )
+        
+        task_arn = response['tasks'][0]['taskArn']
+        task_id = task_arn.split('/')[-1]
+        
+        # 초기 상태 저장
+        start_time = datetime.utcnow().isoformat() + "Z"
+        initial_status = {
+            "status": "STARTING",
+            "progress": 5,
+            "message": "Fargate 컨테이너 시작 중...",
+            "timestamp": start_time,
+            "startTime": start_time,
+            "jobId": job_id,
+            "taskId": task_id,
+            "taskArn": task_arn,
+            "executionMode": "FARGATE",
+            "accountId": account_id,
+            "customerName": customer_name,
+            "framework": framework,
+            "outputFormat": output_format
+        }
+        
+        s3_client.put_object(
+            Bucket='scr-results-saltware',
+            Key=f'jobs/{job_id}/status.json',
+            Body=json.dumps(initial_status),
+            ContentType='application/json'
+        )
+        
+        # customerName을 별도 파일로 저장 (Fargate 컨테이너가 status.json을 덮어쓰므로)
+        s3_client.put_object(
+            Bucket='scr-results-saltware',
+            Key=f'jobs/{job_id}/customer_info.json',
+            Body=json.dumps({"customerName": customer_name}),
+            ContentType='application/json'
+        )
+        
+        return {
+            'statusCode': 200,
+            'headers': {
+                'Content-Type': 'application/json',
+                'Access-Control-Allow-Origin': '*',
+                'Access-Control-Allow-Headers': 'Content-Type',
+                'Access-Control-Allow-Methods': 'OPTIONS,POST,GET'
+            },
+            'body': json.dumps({
+                'jobId': job_id,
+                'status': 'STARTING',
+                'message': 'Prowler 스캔이 시작되었습니다. (Fargate)',
+                'taskId': task_id,
+                'executionMode': 'FARGATE',
+                'estimatedTime': '8분'
+            })
+        }
+        
+    except Exception as e:
+        print(f"Error: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        
+        return {
+            'statusCode': 500,
+            'headers': {
+                'Content-Type': 'application/json',
+                'Access-Control-Allow-Origin': '*'
+            },
+            'body': json.dumps({
+                'error': str(e),
+                'message': 'Prowler 스캔 시작 중 오류가 발생했습니다.'
+            })
+        }

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prowler 보안 점검 자동화 시스템 아키텍처</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #333; background: #f5f7fa; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #232f3e; border-bottom: 3px solid #ff9900; padding-bottom: 10px; margin-bottom: 30px; }
+        h2 { color: #232f3e; margin-top: 40px; margin-bottom: 20px; padding-left: 10px; border-left: 4px solid #ff9900; }
+        h3 { color: #545b64; margin-top: 30px; margin-bottom: 15px; }
+        pre { background: #f4f4f4; border: 1px solid #ddd; border-left: 3px solid #ff9900; padding: 15px; overflow-x: auto; border-radius: 4px; margin: 20px 0; white-space: pre-wrap; }
+        code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: 'Courier New', monospace; font-size: 0.9em; }
+        ul, ol { margin-left: 30px; margin-bottom: 15px; }
+        li { margin-bottom: 8px; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 3px; font-size: 0.85em; font-weight: bold; margin-right: 5px; background: #28a745; color: white; }
+        .info-box { background: #e7f3ff; border-left: 4px solid #2196F3; padding: 15px; margin: 20px 0; border-radius: 4px; }
+        a { color: #0066cc; text-decoration: none; }
+        .footer { margin-top: 50px; padding-top: 20px; border-top: 1px solid #ddd; text-align: center; color: #666; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏗️ Prowler 보안 점검 자동화 시스템 아키텍처</h1>
+        
+        <div class="info-box">
+            <strong>📋 시스템 개요</strong><br>
+            AWS 계정의 보안 점검을 자동화하고, KISA ISMS-P 프레임워크 기반의 한글 보고서를 자동 생성하는 완전 자동화 시스템입니다.
+        </div>
+
+        <h2>🔄 전체 프로세스 플로우</h2>
+        <pre>
+1. 웹 인터페이스 → 스캔 시작
+   ↓
+2. Lambda: prowler-ondemand-start → EC2 인스턴스 시작
+   ↓
+3. EC2: Prowler 스캔 실행 (18분)
+   - 진행 상태: "150 / 546 체크 완료"
+   - 결과 S3 업로드
+   - 자동 종료
+   ↓
+4. S3 Event Trigger → Lambda: prowler-result-parser
+   - 14,009개 레코드 → 260개 항목 집계
+   - 한글 번역 적용 (263개)
+   - Summary JSON 생성
+   ↓
+5. Lambda: prowler-report-generator (직접 호출)
+   - HTML 보고서 생성
+   - Chart.js 차트 추가
+   ↓
+6. 완료: Report 다운로드 가능
+        </pre>
+
+        <h2>🔧 Lambda 함수 구성</h2>
+        
+        <h3>1. prowler-ondemand-start</h3>
+        <ul>
+            <li><strong>역할</strong>: 스캔 시작 및 EC2 인스턴스 생성</li>
+            <li><strong>Runtime</strong>: Python 3.9</li>
+            <li><strong>Memory</strong>: 256MB</li>
+            <li><strong>주요 기능</strong>:
+                <ul>
+                    <li>EC2 인스턴스 시작 (AMI: prowler-optimized-final)</li>
+                    <li>User Data 스크립트 주입</li>
+                    <li>초기 상태 S3 업로드</li>
+                    <li>실패 시 인스턴스 자동 종료</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>2. prowler-result-parser</h3>
+        <ul>
+            <li><strong>역할</strong>: OCSF JSON 파싱 및 요약 생성</li>
+            <li><strong>Runtime</strong>: Python 3.12</li>
+            <li><strong>Memory</strong>: 1024MB</li>
+            <li><strong>주요 기능</strong>:
+                <ul>
+                    <li>14,009개 레코드 → 260개 항목 집계</li>
+                    <li>메타데이터 통합 (578개 항목)</li>
+                    <li>한글 번역 (263개 항목)</li>
+                    <li>리소스 이름 명확화 (N/A → 계정 레벨 설정/리소스 ID)</li>
+                    <li>AWS 서비스명 공식 명칭 변환 (77개)</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>3. prowler-report-generator</h3>
+        <ul>
+            <li><strong>역할</strong>: HTML 보고서 생성</li>
+            <li><strong>Runtime</strong>: Python 3.12</li>
+            <li><strong>Memory</strong>: 512MB</li>
+            <li><strong>주요 기능</strong>:
+                <ul>
+                    <li>Jinja2 템플릿 렌더링</li>
+                    <li>Chart.js 차트 생성</li>
+                    <li>5개 섹션 보고서 (종합 평가, 심각도별, 서비스별, 주요 발견, 전체 결과)</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>4. prowler-check-status</h3>
+        <ul>
+            <li><strong>역할</strong>: 진행 상태 조회 및 결과 제공</li>
+            <li><strong>Runtime</strong>: Python 3.9</li>
+            <li><strong>Memory</strong>: 256MB</li>
+            <li><strong>주요 기능</strong>:
+                <ul>
+                    <li>S3에서 status.json 읽기</li>
+                    <li>완료 시 Report Pre-signed URL 생성</li>
+                    <li>웹 인터페이스에 상태 반환</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h2>📊 성능 지표</h2>
+        <ul>
+            <li><strong>Prowler 스캔</strong>: 약 18분 (260개 항목)</li>
+            <li><strong>파싱</strong>: 약 7초 (14,009개 레코드)</li>
+            <li><strong>보고서 생성</strong>: 약 2초</li>
+            <li><strong>총 소요 시간</strong>: 약 18분 10초</li>
+            <li><strong>점검당 비용</strong>: 약 $0.013</li>
+        </ul>
+
+        <h2>🎯 주요 기능</h2>
+        <div class="info-box">
+            <span class="badge">✅</span> 완전 자동화 (스캔 → 파싱 → 보고서 → 종료)<br>
+            <span class="badge">✅</span> 한글화 (263개 항목 번역)<br>
+            <span class="badge">✅</span> 리소스 이름 명확화 (N/A 제거)<br>
+            <span class="badge">✅</span> 진행 상태 표시 (XXX / 546)<br>
+            <span class="badge">✅</span> 실패 시 자동 종료<br>
+            <span class="badge">✅</span> Chart.js 시각화<br>
+            <span class="badge">✅</span> 상세 보고서 (5개 섹션)
+        </div>
+
+        <h2>📁 파일 구조</h2>
+        <pre>
+prowler-automation/
+├── lambda-functions/
+│   ├── prowler-ondemand-start/
+│   │   └── prowler-ondemand-lambda-improved.py
+│   ├── prowler-result-parser/
+│   │   ├── lambda_function.py
+│   │   ├── descriptions_kr.py (263개 한글 번역)
+│   │   └── metadata.py (578개 메타데이터)
+│   ├── prowler-report-generator/
+│   │   └── lambda_function.py
+│   └── prowler-check-status/
+│       └── lambda_function.py
+├── documentation/
+│   ├── ARCHITECTURE.md
+│   └── ARCHITECTURE.html
+└── diagrams/
+        </pre>
+
+        <h2>🔐 IAM 권한 요약</h2>
+        <ul>
+            <li><strong>prowler-ec2-task-role</strong>: S3, STS, EC2 terminate, SSM</li>
+            <li><strong>prowler-result-parser-role</strong>: S3, Lambda invoke</li>
+            <li><strong>prowler-report-generator-role</strong>: S3</li>
+        </ul>
+
+        <h2>📝 KISA ISMS-P 프레임워크</h2>
+        <ul>
+            <li>정의된 체크 항목: <strong>546개</strong></li>
+            <li>실제 스캔 항목: <strong>260개 정도</strong> (리소스 존재 여부에 따라 변동)</li>
+            <li>구현되지 않은 항목: 1개 (cloudwatch_log_group_no_critical_pii_in_logs)</li>
+        </ul>
+
+        <h2>🔗 관련 링크</h2>
+        <ul>
+            <li><a href="https://docs.prowler.com" target="_blank">Prowler 공식 문서</a></li>
+            <li><a href="https://isms.kisa.or.kr" target="_blank">KISA ISMS-P</a></li>
+            <li><a href="https://docs.aws.amazon.com/lambda" target="_blank">AWS Lambda</a></li>
+            <li><a href="https://www.chartjs.org" target="_blank">Chart.js</a></li>
+        </ul>
+
+        <div class="footer">
+            <p><strong>생성일</strong>: 2026-01-23 | <strong>버전</strong>: 1.0 | <strong>작성자</strong>: Kiro AI Assistant</p>
+        </div>
+    </div>
+</body>
+</html>

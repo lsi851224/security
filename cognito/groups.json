@@ -1,0 +1,18 @@
+{
+    "Groups": [
+        {
+            "GroupName": "Users",
+            "UserPoolId": "ap-northeast-2_REDACTED",
+            "Description": "일반 사용자 그룹",
+            "LastModifiedDate": "2026-03-09T07:32:12.848000+00:00",
+            "CreationDate": "2026-03-09T07:32:12.848000+00:00"
+        },
+        {
+            "GroupName": "admin",
+            "UserPoolId": "ap-northeast-2_REDACTED",
+            "Description": "SCR Admin Group",
+            "LastModifiedDate": "2026-03-09T01:12:57.864000+00:00",
+            "CreationDate": "2026-03-09T01:12:57.864000+00:00"
+        }
+    ]
+}

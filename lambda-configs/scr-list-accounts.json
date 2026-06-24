@@ -1,0 +1,44 @@
+{
+    "Configuration": {
+        "FunctionName": "scr-list-accounts",
+        "FunctionArn": "arn:aws:lambda:ap-northeast-2:REDACTED_ACCOUNT_ID:function:scr-list-accounts",
+        "Runtime": "python3.12",
+        "Role": "arn:aws:iam::REDACTED_ACCOUNT_ID:role/scr-ecs-lambda-role",
+        "Handler": "lambda_function.lambda_handler",
+        "CodeSize": 1956,
+        "Description": "계정 목록 조회 - Organizations에서 관리하는 AWS 계정 목록을 페이지네이션으로 반환",
+        "Timeout": 300,
+        "MemorySize": 1024,
+        "LastModified": "2026-03-09T05:42:06.000+0000",
+        "CodeSha256": "8iE74HbaehMFag70YTDCLOAF00B6igIVmmW8HrS5L/0=",
+        "Version": "$LATEST",
+        "TracingConfig": {
+            "Mode": "PassThrough"
+        },
+        "RevisionId": "3a679d08-52ee-4895-85b5-f30c4228c226",
+        "State": "Active",
+        "LastUpdateStatus": "Successful",
+        "PackageType": "Zip",
+        "Architectures": [
+            "x86_64"
+        ],
+        "EphemeralStorage": {
+            "Size": 512
+        },
+        "SnapStart": {
+            "ApplyOn": "None",
+            "OptimizationStatus": "Off"
+        },
+        "RuntimeVersionConfig": {
+            "RuntimeVersionArn": "arn:aws:lambda:ap-northeast-2::runtime:27990c3d0965bea97240f3380b8d623b692705303bbde4c31fb02fa7daa05453"
+        },
+        "LoggingConfig": {
+            "LogFormat": "Text",
+            "LogGroup": "/aws/lambda/scr-list-accounts"
+        }
+    },
+    "Code": {
+        "RepositoryType": "S3",
+        "Location": "https://awslambda-ap-ne-2-tasks.s3.ap-northeast-2.amazonaws.com/snapshots/REDACTED_ACCOUNT_ID/scr-list-accounts-f4d136de-6f51-42ea-a3c9-54b5141b8430?versionId=YSiJ3lrCMGR7rfXa7aA8zahNJwzNHlzk&X-Amz-Security-Token=IQoJb3JpZ2luX2VjELX%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaDmFwLW5vcnRoZWFzdC0yIkgwRgIhALK5rIWdOmHi2c%2Ff8UQaWz%2FzE6soMf%2FjunS7QXmvN5HlAiEAgc7HEXdI8DLAEDEuFLic8LFQASjTLyyRN%2Fs8sdId6PYqiwIIfhADGgwyNTE5MzE4OTM2MTYiDLwJDTNnhkEShA2IMyroAVGH5ywrGrJLm8%2BZH%2BmaxJPk8TFQ6TbCym5tHokswZ8SQukfN%2B2ExAZGraQ7gCHxJykkjZYSDg5qwyFQAvhgRyJq5m5%2FLVEjCY%2Fbv%2FMadvW%2B66Zci69uk%2Bto3yrsfRckMitatIjawxRkCHF6ggWurPIefq3vMDHLNJ1UKJvccgSZOUyfxa%2FN1LMcK20CCqURRroyWRNGSp4kskYZiw55nppm76V1tu0luKKHRIm0P1XuKkPwwVhqAFcJJaFdOVGmYA1qaQ%2FTruUWiBQ5KHL9wNe4KFzBNpjj1LvPF2RozVqmpAQKxJLXHhQwh9vMzQY6jAFAkcXPcZ%2FMODhajkrUH1OXzSsqBQ47ndjfssNPPymb7hz8Qi40wg%2BkzZanLV4oJW%2FHwh2jcIzR9M00RT8cSvCJLABixqnfhsE%2F7NuSCdzL9ulb2o0K5LNvK%2ByHJ1zmFNWdzj2FKrorDABVwzKhgIe18UuUUBWltqTrcW0L6xurIueXB%2Banm9N4mw3kww%3D%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20260313T075235Z&X-Amz-SignedHeaders=host&X-Amz-Expires=599&X-Amz-Credential=REDACTED_AWS_ACCESS_KEY%2F20260313%2Fap-northeast-2%2Fs3%2Faws4_request&X-Amz-Signature=a4950ca85b6956d86d0c7914ee0b5e8d1616cdb2ee2b144d564348dd5e3d6172"
+    }
+}

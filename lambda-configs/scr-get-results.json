@@ -1,0 +1,40 @@
+{
+    "Configuration": {
+        "FunctionName": "scr-get-results",
+        "FunctionArn": "arn:aws:lambda:ap-northeast-2:REDACTED_ACCOUNT_ID:function:scr-get-results",
+        "Runtime": "python3.12",
+        "Role": "arn:aws:iam::REDACTED_ACCOUNT_ID:role/scr-ecs-lambda-role",
+        "Handler": "lambda_function.lambda_handler",
+        "CodeSize": 7376,
+        "Description": "\uacb0\uacfc \ub2e4\uc6b4\ub85c\ub4dc - \uc644\ub8cc\ub41c SCR \uc810\uac80 \uacb0\uacfc \ud30c\uc77c\uc758 S3 Presigned URL \uc0dd\uc131 (HTML/JSON/CSV)",
+        "Timeout": 30,
+        "MemorySize": 128,
+        "LastModified": "2026-03-18T23:08:06.000+0000",
+        "CodeSha256": "R7pa9wK5jYjXJQw08+RdC8Sy5BOI/xJnBvyluCr9WnE=",
+        "Version": "$LATEST",
+        "TracingConfig": {
+            "Mode": "PassThrough"
+        },
+        "RevisionId": "f8003b1c-1e68-44d1-ad06-06860f8fb6cb",
+        "State": "Active",
+        "LastUpdateStatus": "Successful",
+        "PackageType": "Zip",
+        "Architectures": [
+            "x86_64"
+        ],
+        "EphemeralStorage": {
+            "Size": 512
+        },
+        "SnapStart": {
+            "ApplyOn": "None",
+            "OptimizationStatus": "Off"
+        },
+        "RuntimeVersionConfig": {
+            "RuntimeVersionArn": "arn:aws:lambda:ap-northeast-2::runtime:27990c3d0965bea97240f3380b8d623b692705303bbde4c31fb02fa7daa05453"
+        },
+        "LoggingConfig": {
+            "LogFormat": "Text",
+            "LogGroup": "/aws/lambda/scr-get-results"
+        }
+    }
+}

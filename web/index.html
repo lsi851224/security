@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCR(Security Compliance Review) 자동화 플랫폼 - 대시보드</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dashboard-page">
+    <header class="header">
+        <div class="header-content">
+            <h1>SCR(Security Compliance Review) 자동화 플랫폼</h1>
+            <div class="user-info">
+                <a href="schedule.html" class="admin-link">📅 스케줄 관리</a>
+                <a href="admin.html" class="admin-link">👤 사용자 관리</a>
+                <span id="userInfo">사용자: <span id="username"></span></span>
+                <button id="logoutBtn" class="logout-btn">로그아웃</button>
+            </div>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="container">
+            <!-- 점검 설정 섹션 -->
+            <section class="audit-config">
+                <h2>보안 점검 설정</h2>
+                <form id="auditForm" class="config-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="accountSelect">대상 계정</label>
+                            <div class="account-selector">
+                                <div class="combobox-container">
+                                    <input type="text" id="accountCombobox" placeholder="계정 ID, 이름 또는 이메일로 검색하거나 선택..." class="combobox-input" autocomplete="off">
+                                    <button type="button" id="comboboxToggle" class="combobox-toggle">▼</button>
+                                    <div id="comboboxDropdown" class="combobox-dropdown" style="display: none;">
+                                        <div class="dropdown-loading">계정 목록을 불러오는 중...</div>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="accountSelect" required>
+                                <button type="button" id="refreshAccounts" class="refresh-btn">새로고침</button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="frameworkSelect">점검 프레임워크</label>
+                            <select id="frameworkSelect" required>
+                                <option value="">프레임워크를 선택하세요...</option>
+                                <option value="kisa_isms_p_2023_korean_aws">KISA ISMS-P 2023</option>
+                                <option value="kisa_isms_p_2023_korean_aws_custom">Saltware SCR 프레임워크 (KISA ISMS-P 2023)</option>
+                                <option value="cis_2.0_aws">CIS AWS 2.0</option>
+                                <option value="aws_foundational_security_best_practices_aws">AWS Foundational Security</option>
+                                <option value="aws_well_architected_framework_security_pillar_aws">AWS Well-Architected (Security)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="customerName">고객사 명</label>
+                            <input type="text" id="customerName" placeholder="고객사 명을 입력하세요" required>
+                        </div>
+                    </div>
+                    
+                    <!-- 역할 설정 (접힌 상태) -->
+                    <div class="role-config-section">
+                        <div class="role-config-toggle" onclick="toggleRoleConfig()">
+                            ⚙️ 역할 설정 (선택사항) <span id="roleConfigArrow">▶</span>
+                        </div>
+                        <div id="roleConfigPanel" class="role-config-panel" style="display: none;">
+                            <div class="role-config-fields">
+                                <div class="form-group">
+                                    <label for="roleName">Role 이름</label>
+                                    <input type="text" id="roleName" value="SaltwareCrossAccount" pattern="[a-zA-Z0-9+=,.@_\-]+" maxlength="64">
+                                    <small>대상 계정의 IAM Role 이름 (기본: SaltwareCrossAccount)</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="externalId">External ID</label>
+                                    <input type="text" id="externalId" value="REDACTED_EXTERNAL_ID" maxlength="1224">
+                                    <small>Role Trust Policy의 External ID (기본: REDACTED_EXTERNAL_ID)</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 외부 계정 옵션 -->
+                    <div class="external-account-section">
+                        <div class="external-checkbox-container">
+                            <label class="external-checkbox-label">
+                                <input type="checkbox" id="isExternalAccount">
+                                <span>외부 계정 직접 입력</span>
+                            </label>
+                        </div>
+                        
+                        <!-- 외부 계정 설정 가이드 (체크 시 표시) -->
+                        <div id="externalAccountGuide" class="external-guide" style="display: none;">
+                            <div class="guide-header">
+                                <h4>📥 외부 계정 설정 가이드</h4>
+                                <p>외부 계정에서 아래 CloudFormation 템플릿을 실행하여 SaltwareCrossAccount Role을 생성하세요.</p>
+                            </div>
+                            
+                            <button type="button" id="downloadCfnTemplate" class="cfn-download-btn">
+                                ☁️ CloudFormation 템플릿 다운로드
+                            </button>
+                            
+                            <div class="guide-steps">
+                                <strong>설정 단계:</strong>
+                                <ol>
+                                    <li>위 버튼을 클릭하여 CloudFormation 템플릿 다운로드</li>
+                                    <li>외부 계정의 CloudFormation 콘솔에서 스택 생성</li>
+                                    <li>다운로드한 템플릿 업로드 및 스택 생성 (약 1분 소요)</li>
+                                    <li>아래 계정 ID 입력 후 스캔 시작</li>
+                                </ol>
+                            </div>
+                            
+                            <!-- 외부 계정 입력 필드 -->
+                            <div class="external-input-fields">
+                                <div class="form-group">
+                                    <label for="externalAccountId">외부 계정 ID *</label>
+                                    <input type="text" 
+                                           id="externalAccountId" 
+                                           placeholder="REDACTED_ACCOUNT_ID (12자리 숫자)" 
+                                           pattern="[0-9]{12}"
+                                           maxlength="12">
+                                </div>
+                                <div class="form-group">
+                                    <label for="externalAccountName">고객사 명 (선택사항)</label>
+                                    <input type="text" 
+                                           id="externalAccountName" 
+                                           placeholder="외부고객사">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" id="startAuditBtn" class="start-btn">
+                        <span class="btn-text">점검 시작</span>
+                        <span class="btn-loading" style="display: none;">시작 중...</span>
+                    </button>
+                </form>
+            </section>
+            
+            <!-- 진행 상태 섹션 -->
+            <section class="audit-status" id="statusSection" style="display: none;">
+                <h2>점검 진행 상태</h2>
+                <div class="status-card">
+                    <div class="status-info">
+                        <div class="status-item">
+                            <label>Job ID:</label>
+                            <span id="jobId">-</span>
+                            <small class="job-id-format">형식: [날짜]-[사용자명]-[계정ID]-[난수]</small>
+                        </div>
+                        <div class="status-item">
+                            <label>대상 계정:</label>
+                            <span id="targetAccount">-</span>
+                        </div>
+                        <div class="status-item">
+                            <label>현재 상태:</label>
+                            <span id="currentStatus" class="status-badge">-</span>
+                        </div>
+                        <div class="status-item">
+                            <label>현재 단계:</label>
+                            <span id="currentStep">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <span id="progressText" class="progress-text">0%</span>
+                    </div>
+                    
+                    <div class="status-error" id="errorMessage" style="display: none; color: #e74c3c; margin: 10px 0; padding: 10px; background: #fdf2f2; border: 1px solid #f5c6cb; border-radius: 4px;">
+                        <!-- 오류 메시지가 표시됩니다 -->
+                    </div>
+                    
+                    <div class="status-actions">
+                        <button id="refreshStatus" class="refresh-btn">상태 새로고침</button>
+                        <button id="restartBtn" class="restart-btn" style="display: none; background: #28a745; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin-left: 10px;">재시작</button>
+                        <button id="terminateScan" class="terminate-btn" style="display: none; background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin-left: 10px; font-size: 15px; font-weight: 600;">점검 중단</button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 결과 섹션 -->
+            <section class="audit-results" id="resultsSection" style="display: none;">
+                <h2>점검 결과</h2>
+                <div class="results-card">
+                    <div class="results-info">
+                        <div class="result-item">
+                            <label>완료 시간:</label>
+                            <span id="completionTime">-</span>
+                        </div>
+                        <div class="result-item">
+                            <label>소요 시간:</label>
+                            <span id="duration">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="download-section">
+                        <h3>다운로드 가능한 파일</h3>
+                        <div id="downloadLinks" class="download-links">
+                            <!-- 다운로드 링크들이 동적으로 추가됩니다 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 최근 작업 히스토리 -->
+            <section class="audit-history">
+                <div class="history-header">
+                    <h2>최근 작업 히스토리</h2>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <select id="daysFilter" class="days-filter" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; background: white; cursor: pointer;">
+                            <option value="1">최근 1일</option>
+                            <option value="7" selected>최근 7일</option>
+                            <option value="30">최근 30일</option>
+                            <option value="0">전체</option>
+                        </select>
+                        <button id="deleteSelectedBtn" class="toggle-btn" onclick="deleteSelectedJobs()" style="background: #dc2626; color: white; display: none;">삭제</button>
+                        <button class="toggle-btn" onclick="loadAuditHistory()" style="background: #059669; color: white;">새로고침</button>
+                        <div class="view-toggle">
+                            <button id="myJobsBtn" class="toggle-btn active">내 작업</button>
+                            <button id="allJobsBtn" class="toggle-btn">전체 작업</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="history-table">
+                    <table id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>Job ID</th>
+                                <th>계정</th>
+                                <th>프레임워크</th>
+                                <th>상태</th>
+                                <th>시작 시간</th>
+                                <th>액션</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody">
+                            <!-- 히스토리 데이터가 동적으로 추가됩니다 -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <!-- 상세보기 모달 -->
+    <div class="modal-overlay" id="detailModal" onclick="closeDetailModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3>📋 작업 상세보기</h3>
+                <button class="modal-close" onclick="closeDetailModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="results-card">
+                    <div class="modal-status-info">
+                        <div class="status-item"><label>Job ID:</label><span id="modalJobId">-</span></div>
+                        <div class="status-item"><label>대상 계정:</label><span id="modalAccount">-</span></div>
+                        <div class="status-item"><label>상태:</label><span id="modalStatus" class="status-badge">-</span></div>
+                        <div class="status-item"><label>프레임워크:</label><span id="modalFramework">-</span></div>
+                        <div class="status-item"><label>완료 시간:</label><span id="modalCompletionTime">-</span></div>
+                        <div class="status-item"><label>소요 시간:</label><span id="modalDuration">-</span></div>
+                    </div>
+                    <div class="download-section" id="modalDownloadSection" style="display:none;">
+                        <h3>다운로드 가능한 파일</h3>
+                        <div id="modalDownloadLinks" class="download-links"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <style>
+        .modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:1000;justify-content:center;align-items:center}
+        .modal-overlay.active{display:flex}
+        .modal-content{background:#fff;border-radius:12px;width:90%;max-width:700px;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:modalIn .3s ease}
+        @keyframes modalIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+        .modal-header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid #e1e8ed;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border-radius:12px 12px 0 0;color:#fff}
+        .modal-header h3{font-size:16px}
+        .modal-close{background:none;border:none;color:#fff;font-size:24px;cursor:pointer;padding:0 4px;line-height:1}
+        .modal-close:hover{opacity:.8}
+        .modal-body{padding:24px}
+        .modal-body .download-link{flex-wrap:nowrap}
+        .modal-body .download-link>div:first-child{min-width:0;word-break:break-all;flex:1}
+        .modal-body .download-link>div:last-child{flex-shrink:0}
+        .modal-status-info{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:15px}
+    </style>
+
+    <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1.24.min.js"></script>
+    <script src="https://unpkg.com/amazon-cognito-identity-js@6.3.12/dist/amazon-cognito-identity.min.js"></script>
+    <script>
+        console.log('=== DEBUG: HTML 스크립트 실행됨 ===');
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('=== DEBUG: DOMContentLoaded 이벤트 발생 ===');
+        });
+    </script>
+    <script src="js/auth.js?v=20260115"></script>
+    <script src="js/main.js?v=20260202-3"></script>
+</body>
+</html>

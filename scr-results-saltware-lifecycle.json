@@ -1,0 +1,18 @@
+{
+  "Rules": [
+    {
+      "ID": "delete-jobs-after-30days",
+      "Filter": { "Prefix": "jobs/" },
+      "Status": "Enabled",
+      "Expiration": { "Days": 30 },
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 7 }
+    },
+    {
+      "ID": "keep-reports-forever",
+      "Filter": { "Prefix": "reports/" },
+      "Status": "Enabled",
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 },
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 30 }
+    }
+  ]
+}
